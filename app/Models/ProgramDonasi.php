@@ -10,6 +10,7 @@ class ProgramDonasi extends Model
         'judul',
         'jumlah_kebutuhan',
         'detail_program',
+        'nomor_telepon',
         'foto',
     ];
 

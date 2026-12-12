@@ -35,6 +35,12 @@ class ProgramDonasiForm
                             ->placeholder('Pembangunan Masjid, Pengadaan Karpet, Pengadaan Al-Qur’an')
                             ->rows(2)
                             ->columnSpanFull(),
+                        TextInput::make('nomor_telepon')
+                            ->label('Nomor Telepon Masjid')
+                            ->tel()
+                            ->placeholder('Contoh: 081234567890')
+                            ->maxLength(20)
+                            ->columnSpanFull(),
                     ])
                     ->columns(2),
 
