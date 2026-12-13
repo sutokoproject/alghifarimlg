@@ -20,14 +20,14 @@
 
     @if ($jadwalKajianMendatang && $tanggalKajian)
 
-        <div class="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#225979]">
+        <div data-kajian-card class="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#225979]">
 
             {{-- Background --}}
             @if ($fotoKajian)
                 <img
                     src="{{ Storage::disk('public')->url($fotoKajian) }}"
                     alt="Background Kajian"
-                    class="absolute inset-0 h-full w-full object-cover"
+                    class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out"
                 >
             @endif
 

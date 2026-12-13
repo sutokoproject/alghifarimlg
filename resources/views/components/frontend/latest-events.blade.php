@@ -23,7 +23,7 @@
 
         @forelse ($events as $event)
 
-            <article class="relative h-[340px] w-[256px] shrink-0 snap-start overflow-hidden rounded-[22px] bg-[#225979] shadow-sm">
+            <article class="relative h-[340px] w-[256px] shrink-0 snap-start overflow-hidden rounded-[22px] bg-[#225979] shadow-sm" data-event-card>
 
                 @if ($event->foto)
                     <img
@@ -39,7 +39,7 @@
                 <div class="absolute inset-x-0 bottom-0 p-4">
                     <a
                         href="#pendaftaran-event"
-                        class="flex items-center justify-center gap-1.5 rounded-full bg-[#F5F4D6] px-4 py-2.5 text-[14px] font-semibold text-[#225979] transition-colors duration-200 hover:bg-[#225979] hover:text-[#F5F4D6] active:bg-[#F5F4D6]"
+                        class="flex items-center justify-center gap-1.5 rounded-full bg-[#225979] px-4 py-2.5 text-[14px] font-semibold text-[#F5F4D6] transition-colors duration-200 hover:bg-[#2687BB] hover:text-[#F5F4D6] active:bg-[#225979]"
                     >
                         Daftar Sekarang
                     </a>

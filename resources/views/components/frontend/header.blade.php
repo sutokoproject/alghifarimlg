@@ -4,7 +4,7 @@
 >
     <div class="pointer-events-auto mx-auto w-full max-w-[430px] border-b border-white/20 bg-[#225979]/75 shadow-sm backdrop-blur-xl">
 
-        <div class="flex h-[64px] items-center justify-between px-5">
+        <div class="flex h-[56px] items-center justify-between px-5">
 
             <a href="{{ route('home') }}" class="flex items-center">
                 <img
@@ -31,27 +31,35 @@
 
         <div
             id="mobile-menu"
-            class="hidden border-t border-white/20 bg-[#225979]/90 px-5 pb-5 pt-4 shadow-xl backdrop-blur-2xl"
+            class="invisible max-h-0 -translate-y-3 overflow-hidden border-t border-transparent bg-[#225979]/90 px-5 pt-2 pb-0 opacity-0 shadow-xl backdrop-blur-xl transition-all duration-300 ease-in-out"
         >
-            <nav class="flex flex-col gap-2">
+            <nav class="flex flex-col gap-1">
 
                 <a
                     href="#donasi"
-                    class="flex items-center justify-between rounded-full bg-[#f4f1e3] px-5 py-3 font-semibold text-[#225979] transition hover:bg-white"
+                    class="flex items-center justify-between rounded-full bg-[#f4f1e3] px-5 py-2.5 font-semibold text-[#225979] transition hover:bg-white"
                 >
                     <span>Donasi</span>
-                    <span class="text-lg">↗</span>
                 </a>
 
-                <a href="#jadwal-kajian" class="rounded-xl px-5 py-3 font-medium text-white transition hover:bg-white/15">
+                <a
+                    href="#jadwal-kajian"
+                    class="rounded-xl px-5 py-2.5 font-medium text-white transition hover:bg-white/15"
+                >
                     Jadwal Kajian
                 </a>
 
-                <a href="#berita" class="rounded-xl px-5 py-3 font-medium text-white transition hover:bg-white/15">
+                <a
+                    href="#berita"
+                    class="rounded-xl px-5 py-2.5 font-medium text-white transition hover:bg-white/15"
+                >
                     Berita
                 </a>
 
-                <a href="{{ url('/admin/login') }}" class="rounded-xl px-5 py-3 font-medium text-white transition hover:bg-white/15">
+                <a
+                    href="{{ url('/admin/login') }}"
+                    class="rounded-xl px-5 py-2.5 font-medium text-white transition hover:bg-white/15"
+                >
                     Login
                 </a>
 

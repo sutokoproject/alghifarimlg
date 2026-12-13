@@ -12,3 +12,58 @@
 body {
     font-family: 'Poppins', sans-serif;
 }
+
+[data-donation-slider] img {
+    transform: scale(1);
+    transform-origin: center;
+    transition: opacity 700ms ease-in-out, transform 500ms ease;
+    will-change: transform;
+}
+
+[data-donation-card]:hover [data-donation-slider] img.opacity-100 {
+    transform: scale(1.1);
+}
+
+[data-hero-card] img {
+    transform: scale(1);
+    transform-origin: center;
+    transition: transform 500ms ease;
+    will-change: transform;
+}
+
+[data-hero-card]:hover [data-hero-slide].opacity-100 img {
+    transform: scale(1.1);
+}
+
+[data-event-card] img {
+    transform: scale(1);
+    transform-origin: center;
+    transition: transform 500ms ease;
+    will-change: transform;
+}
+
+[data-event-card]:hover img {
+    transform: scale(1.1);
+}
+
+[data-kajian-card] img {
+    transform: scale(1);
+    transform-origin: center;
+    transition: transform 500ms ease;
+    will-change: transform;
+}
+
+[data-kajian-card]:hover img {
+    transform: scale(1.1);
+}
+
+[data-berita-card] img {
+    transform: scale(1);
+    transform-origin: center;
+    transition: transform 500ms ease;
+    will-change: transform;
+}
+
+[data-berita-card]:hover img {
+    transform: scale(1.1);
+}

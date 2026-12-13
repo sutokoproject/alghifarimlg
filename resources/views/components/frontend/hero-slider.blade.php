@@ -2,6 +2,7 @@
     <section
         class="mx-4 mt-4"
         data-hero-slider
+        data-hero-card
     >
         <div class="relative aspect-[16/9] w-full overflow-hidden rounded-2xl">
             @foreach ($sliders as $index => $slider)

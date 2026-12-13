@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', () => {
     // HEADER
     const header = document.getElementById('main-header');
@@ -12,7 +11,23 @@ document.addEventListener('DOMContentLoaded', () => {
         let ticking = false;
 
         const closeMenu = () => {
-            menu.classList.add('hidden');
+            menu.classList.add(
+                'invisible',
+                'max-h-0',
+                '-translate-y-3',
+                'pb-0',
+                'opacity-0',
+                'border-transparent'
+            );
+
+            menu.classList.remove(
+                'max-h-[400px]',
+                'translate-y-0',
+                'pb-5',
+                'opacity-100',
+                'border-white/20'
+            );
+
             toggle.setAttribute('aria-expanded', 'false');
             toggle.setAttribute('aria-label', 'Buka menu');
 
@@ -29,7 +44,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            menu.classList.remove('hidden');
+            menu.classList.remove(
+                'invisible',
+                'max-h-0',
+                '-translate-y-3',
+                'pb-0',
+                'opacity-0',
+                'border-transparent'
+            );
+
+            menu.classList.add(
+                'max-h-[400px]',
+                'translate-y-0',
+                'pb-5',
+                'opacity-100',
+                'border-white/20'
+            );
+
             toggle.setAttribute('aria-expanded', 'true');
             toggle.setAttribute('aria-label', 'Tutup menu');
 
@@ -40,6 +71,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         menu.querySelectorAll('a').forEach((link) => {
             link.addEventListener('click', closeMenu);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeMenu();
         });
 
         window.addEventListener('scroll', () => {
@@ -65,12 +100,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 ticking = false;
             });
         }, { passive: true });
-
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') closeMenu();
-        });
     }
-
+    
     // HERO SLIDER
     document.querySelectorAll('[data-hero-slider]').forEach((slider) => {
         const slides = slider.querySelectorAll('[data-hero-slide]');
@@ -98,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 dot.classList.toggle('w-5', active);
                 dot.classList.toggle('w-1.5', !active);
-                dot.classList.toggle('bg-[2687BB]', active);
+                dot.classList.toggle('bg-[#2687BB]', active);
                 dot.classList.toggle('bg-gray-300', !active);
                 dot.setAttribute('aria-current', String(active));
             });
@@ -120,6 +151,25 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         startAutoplay();
+    });
+
+    // DONATION BACKGROUND SLIDER
+    document.querySelectorAll('[data-donation-slider]').forEach((slider) => {
+        const slides = slider.querySelectorAll('[data-donation-slide]');
+
+        if (slides.length <= 1) return;
+
+        let currentIndex = 0;
+
+        setInterval(() => {
+            slides[currentIndex].classList.replace('opacity-100', 'opacity-0');
+            slides[currentIndex].setAttribute('aria-hidden', 'true');
+
+            currentIndex = (currentIndex + 1) % slides.length;
+
+            slides[currentIndex].classList.replace('opacity-0', 'opacity-100');
+            slides[currentIndex].setAttribute('aria-hidden', 'false');
+        }, 5000);
     });
 
     // AUTO FIT JUDUL KAJIAN

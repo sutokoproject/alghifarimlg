@@ -23,16 +23,21 @@
 
         @forelse ($beritas as $berita)
 
-            <article class="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-2 shadow-sm">
+           <article
+                data-berita-card
+                class="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-2 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#2687BB]/40 hover:shadow-md"
+            >
 
                 {{-- Foto --}}
                 @if ($berita->foto)
-                    <img
-                        src="{{ Storage::disk('public')->url($berita->foto) }}"
-                        alt="{{ $berita->judul }}"
-                        class="h-[75px] w-[112px] shrink-0 rounded-xl object-cover"
-                        loading="lazy"
-                    >
+                    <div class="h-[75px] w-[112px] shrink-0 overflow-hidden rounded-xl">
+                        <img
+                            src="{{ Storage::disk('public')->url($berita->foto) }}"
+                            alt="{{ $berita->judul }}"
+                            class="h-full w-full object-cover transition-transform duration-500 ease-out"
+                            loading="lazy"
+                        >
+                    </div>
                 @else
                     <div class="flex h-[88px] w-[112px] shrink-0 items-center justify-center rounded-xl bg-gray-100">
                         <span class="text-xs text-gray-400">Tanpa Foto</span>

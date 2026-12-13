@@ -5,18 +5,22 @@
 
     <div class="space-y-5">
         @forelse ($programDonasis as $program)
-            @php
-                $foto = $program->foto[0] ?? null;
-            @endphp
 
-            <div class="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#225979] shadow-md">
+            <div data-donation-card class="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#225979] shadow-md">
 
-                @if ($foto)
-                    <img
-                        src="{{ Storage::disk('public')->url($foto) }}"
-                        alt="{{ $program->judul }}"
-                        class="absolute inset-0 h-full w-full object-cover"
-                    >
+                @if (!empty($program->foto))
+                    <div class="absolute inset-0 overflow-hidden" data-donation-slider>
+                        @foreach ($program->foto as $index => $foto)
+                            <img
+                                src="{{ Storage::disk('public')->url($foto) }}"
+                                alt="{{ $program->judul }}"
+                                class="absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out {{ $index === 0 ? 'opacity-100' : 'opacity-0' }}"
+                                data-donation-slide
+                                aria-hidden="{{ $index === 0 ? 'false' : 'true' }}"
+                                @if ($index > 0) loading="lazy" @endif
+                            >
+                        @endforeach
+                    </div>
                 @endif
 
                 <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/20"></div>
@@ -70,23 +74,23 @@
                     </div>
 
                     {{-- Tombol --}}
-<div class="grid grid-cols-2 gap-2">
-    <a
-        href="#infaq"
-        onclick="this.animate([{backgroundColor:'#225979'},{backgroundColor:'#F5F4D6'}],{duration:100})"
-        class="flex items-center justify-center gap-1.5 rounded-full bg-[#F5F4D6] px-2 py-2.5 text-[12px] font-semibold text-[#225979] transition-colors duration-200 hover:bg-[#225979] hover:text-[#F5F4D6] active:bg-[#F5F4D6]"
-    >
-        Infaq Sekarang
-    </a>
+                    <div class="grid grid-cols-2 gap-2">
+                        <a
+                            href="#infaq"
+                            onclick="this.animate([{backgroundColor:'#225979'},{backgroundColor:'#F5F4D6'}],{duration:100})"
+                            class="flex items-center justify-center gap-1.5 rounded-full bg-[#F5F4D6] px-2 py-2.5 text-[12px] font-semibold text-[#225979] transition-colors duration-200 hover:bg-[#225979] hover:text-[#F5F4D6] active:bg-[#F5F4D6]"
+                        >
+                            Infaq Sekarang
+                        </a>
 
-    <a
-        href="#donatur-tetap"
-        onclick="this.animate([{backgroundColor:'#F5F4D6'},{backgroundColor:'#225979'}],{duration:100})"
-        class="flex items-center justify-center gap-1.5 rounded-full bg-[#225979]/90 px-2 py-2.5 text-[12px] font-semibold text-[#F5F4D6] transition-colors duration-200 hover:bg-[#F5F4D6] hover:text-[#225979] active:bg-[#225979]"
-    >
-        Daftar Donatur Tetap
-    </a>
-</div>
+                        <a
+                            href="#donatur-tetap"
+                            onclick="this.animate([{backgroundColor:'#F5F4D6'},{backgroundColor:'#225979'}],{duration:100})"
+                            class="flex items-center justify-center gap-1.5 rounded-full bg-[#225979] px-2 py-2.5 text-[12px] font-semibold text-[#F5F4D6] transition-colors duration-200 hover:bg-[#2687BB] hover:text-[#F5F4D6] active:bg-[#225979]"
+                        >
+                            Daftar Donatur Tetap
+                        </a>
+                    </div>
 
                 </div>
             </div>
