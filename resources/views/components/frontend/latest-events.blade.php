@@ -1,0 +1,62 @@
+<section id="acara-terbaru" class="bg-white px-4 py-4">
+
+    {{-- Header Section --}}
+    <div class="mb-5 flex items-center justify-between">
+        <h2 class="text-[18px] font-semibold text-[#225979]">
+            Acara Terbaru
+        </h2>
+
+        <a
+            href="#event"
+            class="flex items-center gap-1 text-[11px] font-medium text-gray-400 transition-colors duration-200 hover:text-[#2687BB] active:text-[#2687BB]"
+            onclick="this.classList.add('text-[#2687BB]'); setTimeout(() => this.classList.remove('text-[#2687BB]'), 350)"
+        >
+            Lihat Semua
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+        </a>
+    </div>
+
+    {{-- Event Cards --}}
+    <div class="flex snap-x snap-mandatory gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+
+        @forelse ($events as $event)
+
+            <article class="relative h-[340px] w-[256px] shrink-0 snap-start overflow-hidden rounded-[22px] bg-[#225979] shadow-sm">
+
+                @if ($event->foto)
+                    <img
+                        src="{{ Storage::disk('public')->url($event->foto) }}"
+                        alt="{{ $event->judul }}"
+                        class="absolute inset-0 h-full w-full object-cover"
+                        loading="lazy"
+                    >
+                @endif
+
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/10"></div>
+
+                <div class="absolute inset-x-0 bottom-0 p-4">
+                    <a
+                        href="#pendaftaran-event"
+                        class="flex items-center justify-center gap-1.5 rounded-full bg-[#F5F4D6] px-4 py-2.5 text-[14px] font-semibold text-[#225979] transition-colors duration-200 hover:bg-[#225979] hover:text-[#F5F4D6] active:bg-[#F5F4D6]"
+                    >
+                        Daftar Sekarang
+                    </a>
+                </div>
+
+            </article>
+
+        @empty
+
+            <div class="w-full rounded-2xl bg-gray-50 px-5 py-10 text-center">
+                <p class="text-sm text-gray-500">
+                    Belum ada acara terbaru.
+                </p>
+            </div>
+
+        @endforelse
+
+    </div>
+
+</section>

@@ -16,12 +16,14 @@ class BeritaForm
     {
         return $schema
             ->components([
-FileUpload::make('foto')
-->label('Foto')
-    ->image()
-    ->directory('gift/banner')
-    ->required()
-    ->columnSpanFull(),
+                FileUpload::make('foto')
+                    ->label('Foto')
+                    ->image()
+                    ->disk('public')
+                    ->directory('gift/banner')
+                    ->visibility('public')
+                    ->required()
+                    ->columnSpanFull(),
 
                 TextInput::make('judul')
                     ->label('Judul Berita')
