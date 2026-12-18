@@ -7,7 +7,7 @@
         </h2>
 
         <a
-            href="#event"
+            href="{{ route('event') }}"
             class="flex items-center gap-1 text-[11px] font-medium text-gray-400 transition-colors duration-200 hover:text-[#2687BB] active:text-[#2687BB]"
             onclick="this.classList.add('text-[#2687BB]'); setTimeout(() => this.classList.remove('text-[#2687BB]'), 350)"
         >
@@ -38,7 +38,7 @@
 
                 <div class="absolute inset-x-0 bottom-0 p-4">
                     <a
-                        href="#pendaftaran-event"
+                        href="{{ route('event.daftar', $event) }}"
                         class="flex items-center justify-center gap-1.5 rounded-full bg-[#225979] px-4 py-2.5 text-[14px] font-semibold text-[#F5F4D6] transition-colors duration-200 hover:bg-[#2687BB] hover:text-[#F5F4D6] active:bg-[#225979]"
                     >
                         Daftar Sekarang

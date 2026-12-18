@@ -1,6 +1,30 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KajianRutinController;
+use App\Http\Controllers\BeritaController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/kajian-rutin', [KajianRutinController::class, 'index'])
+    ->name('kajian-rutin');
+
+Route::get('/event', [EventController::class, 'index'])
+    ->name('event');
+
+Route::get('/event/{event}/daftar', [EventController::class, 'create'])
+    ->name('event.daftar');
+
+Route::post('/event/{event}/daftar', [EventController::class, 'store'])
+    ->name('event.daftar.store');
+
+Route::get('/berita/{berita}', [BeritaController::class, 'show'])
+    ->name('berita.show');
+
+Route::get('/berita', [BeritaController::class, 'index'])
+    ->name('berita.index');
+
+Route::get('/berita/{berita}', [BeritaController::class, 'show'])
+    ->name('berita.show');

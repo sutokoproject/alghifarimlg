@@ -6,8 +6,12 @@
             Berita Terbaru
         </h2>
 
+        @php
+            $firstBerita = $beritas->first();
+        @endphp
+
         <a
-            href="#berita"
+            href="{{ route('berita.index') }}"
             class="flex items-center gap-1 text-[11px] font-medium text-gray-400 transition-colors duration-200 hover:text-[#2687BB] active:text-[#2687BB]"
             onclick="this.classList.add('text-[#2687BB]'); setTimeout(() => this.classList.remove('text-[#2687BB]'), 350)"
         >
@@ -23,43 +27,48 @@
 
         @forelse ($beritas as $berita)
 
-           <article
-                data-berita-card
-                class="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-2 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#2687BB]/40 hover:shadow-md"
+            <a
+                href="{{ route('berita.show', $berita) }}"
+                class="block rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#2687BB]/40"
             >
+                <article
+                    data-berita-card
+                    class="flex items-center gap-3 rounded-2xl border border-gray-100 bg-white p-2 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#2687BB]/40 hover:shadow-md"
+                >
 
-                {{-- Foto --}}
-                @if ($berita->foto)
-                    <div class="h-[75px] w-[112px] shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="{{ Storage::disk('public')->url($berita->foto) }}"
-                            alt="{{ $berita->judul }}"
-                            class="h-full w-full object-cover transition-transform duration-500 ease-out"
-                            loading="lazy"
-                        >
+                    {{-- Foto --}}
+                    @if ($berita->foto)
+                        <div class="h-[75px] w-[112px] shrink-0 overflow-hidden rounded-xl">
+                            <img
+                                src="{{ Storage::disk('public')->url($berita->foto) }}"
+                                alt="{{ $berita->judul }}"
+                                class="h-full w-full object-cover transition-transform duration-500 ease-out"
+                                loading="lazy"
+                            >
+                        </div>
+                    @else
+                        <div class="flex h-[88px] w-[112px] shrink-0 items-center justify-center rounded-xl bg-gray-100">
+                            <span class="text-xs text-gray-400">Tanpa Foto</span>
+                        </div>
+                    @endif
+
+                    {{-- Informasi Berita --}}
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[12px] font-medium text-[#225979]">
+                            {{ $berita->jenisBerita?->nama ?? 'Berita' }}
+                        </p>
+
+                        <h3 class="mt-0.5 line-clamp-2 text-[14px] font-semibold leading-snug text-gray-800">
+                            {{ $berita->judul }}
+                        </h3>
+
+                        <p class="mt-1 text-[10px] text-gray-400">
+                            {{ $berita->tanggal?->translatedFormat('l, j F Y') }}
+                        </p>
                     </div>
-                @else
-                    <div class="flex h-[88px] w-[112px] shrink-0 items-center justify-center rounded-xl bg-gray-100">
-                        <span class="text-xs text-gray-400">Tanpa Foto</span>
-                    </div>
-                @endif
 
-                {{-- Informasi Berita --}}
-                <div class="min-w-0 flex-1">
-                    <p class="text-[12px] font-medium text-[#225979]">
-                        {{ $berita->jenisBerita?->nama ?? 'Berita' }}
-                    </p>
-
-                    <h3 class="mt-0.5 line-clamp-2 text-[14px] font-semibold leading-snug text-gray-800">
-                        {{ $berita->judul }}
-                    </h3>
-
-                    <p class="mt-1 text-[10px] text-gray-400">
-                        {{ $berita->tanggal?->translatedFormat('l, j F Y') }}
-                    </p>
-                </div>
-
-            </article>
+                </article>
+            </a>
 
         @empty
 

@@ -61,14 +61,14 @@
 
         {{-- Acara Terbaru --}}
         <div class="mb-1">
-            @include('components.frontend.latest-events', [
+            @include('components.frontend.event-home', [
                 'events' => $events,
             ])
         </div>
 
         {{-- Info Kajian --}}
         <div class="mb-1">
-            @include('components.frontend.upcoming-study', [
+            @include('components.frontend.kajian-home', [
                 'jadwalKajianMendatang' => $jadwalKajianMendatang,
                 'tanggalKajian' => $tanggalKajian,
                 'fotoKajian' => $fotoKajian,
