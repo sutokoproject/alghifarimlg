@@ -76,7 +76,7 @@
                     {{-- Tombol --}}
                     <div class="grid grid-cols-2 gap-2">
                         <a
-                            href="#infaq"
+                            href="{{ route('infaq.sekarang') }}"
                             onclick="this.animate([{backgroundColor:'#225979'},{backgroundColor:'#F5F4D6'}],{duration:100})"
                             class="flex items-center justify-center gap-1.5 rounded-full bg-[#F5F4D6] px-2 py-2.5 text-[12px] font-semibold text-[#225979] transition-colors duration-200 hover:bg-[#225979] hover:text-[#F5F4D6] active:bg-[#F5F4D6]"
                         >

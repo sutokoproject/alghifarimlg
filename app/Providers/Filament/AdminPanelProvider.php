@@ -52,6 +52,10 @@ class AdminPanelProvider extends PanelProvider
                     ->icon('heroicon-o-rectangle-stack'),
 
                 NavigationGroup::make()
+                    ->label('Program Donasi')
+                    ->icon('heroicon-o-heart'),
+
+                NavigationGroup::make()
                     ->label('Berita')
                     ->icon('heroicon-o-newspaper'),
 

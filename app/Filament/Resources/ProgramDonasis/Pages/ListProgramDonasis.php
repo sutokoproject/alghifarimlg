@@ -14,8 +14,9 @@ class ListProgramDonasis extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Tambah Program Donasi')
-                ->icon('heroicon-o-plus'),
+                ->label('Tambah Program')
+                ->modalHeading('Tambah Program Donasi')
+                ->modalWidth('2xl'),
         ];
     }
 }

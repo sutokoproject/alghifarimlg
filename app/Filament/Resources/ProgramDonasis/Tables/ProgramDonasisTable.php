@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\ProgramDonasis\Tables;
 
+use App\Models\ProgramDonasi;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 
 class ProgramDonasisTable
@@ -16,45 +18,44 @@ class ProgramDonasisTable
             ->columns([
                 TextColumn::make('id')
                     ->label('No.')
-                    ->rowIndex()
-                    ->visibleFrom('sm')
-                    ->extraAttributes(['class' => 'py-4']),
+                    ->rowIndex(),
 
                 ImageColumn::make('foto')
                     ->label('Foto')
                     ->disk('public')
-                    ->stacked()
-                    ->limit(3)
-                    ->visibleFrom('sm')
-                    ->extraAttributes(['class' => 'py-4']),
+                    ->square()
+                    ->getStateUsing(fn (ProgramDonasi $record): ?string => $record->foto_path),
 
                 TextColumn::make('judul')
-                    ->label('Judul Donasi')
+                    ->label('Nama Program')
                     ->searchable()
-                    ->wrap()
-                    ->extraAttributes(['class' => 'py-3 sm:py-4 text-xs sm:text-sm font-medium']),
+                    ->sortable()
+                    ->wrap(),
 
                 TextColumn::make('jumlah_kebutuhan')
-                    ->label('Jumlah Kebutuhan')
+                    ->label('Kebutuhan')
                     ->money('IDR', locale: 'id')
-                    ->sortable()
-                    ->visibleFrom('sm')
-                    ->extraAttributes(['class' => 'py-4']),
+                    ->sortable(),
+
+                TextColumn::make('saldo_masuk')
+                    ->label('Saldo Masuk')
+                    ->state(fn (ProgramDonasi $record): string => 'Rp ' . number_format($record->saldo_masuk, 0, ',', '.')),
+
+                TextColumn::make('saldo_kekurangan')
+                    ->label('Kekurangan')
+                    ->state(fn (ProgramDonasi $record): string => 'Rp ' . number_format($record->saldo_kekurangan, 0, ',', '.')),
+
+                ToggleColumn::make('is_active')
+                    ->label('Status'),
             ])
-            ->defaultSort('created_at', 'desc')
             ->recordActions([
                 EditAction::make()
                     ->label('Edit')
-                    ->icon('heroicon-o-pencil-square'),
+                    ->modalHeading('Edit Infaq Sekarang')
+                    ->modalWidth('2xl'),
 
                 DeleteAction::make()
-                    ->label('Hapus')
-                    ->icon('heroicon-o-trash')
-                    ->modalHeading('Hapus Program Donasi')
-                    ->modalDescription('Apakah kamu yakin ingin menghapus program donasi ini?')
-                    ->modalSubmitActionLabel('Ya, Hapus')
-                    ->modalCancelActionLabel('Cancel'),
-            ])
-            ->actionsColumnLabel('Aksi');
+                    ->label('Hapus'),
+            ]);
     }
 }

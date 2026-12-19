@@ -4,6 +4,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KajianRutinController;
 use App\Http\Controllers\BeritaController;
+use App\Http\Controllers\InfaqController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -28,3 +29,15 @@ Route::get('/berita', [BeritaController::class, 'index'])
 
 Route::get('/berita/{berita}', [BeritaController::class, 'show'])
     ->name('berita.show');
+
+Route::get('/infaq-sekarang', [InfaqController::class, 'index'])
+    ->name('infaq.sekarang');
+
+Route::post('/infaq-sekarang', [InfaqController::class, 'store'])
+    ->name('infaq.sekarang.store');
+
+Route::get('/infaq-sekarang/{program?}', [InfaqController::class, 'index'])
+    ->name('infaq.sekarang');
+
+Route::post('/infaq-sekarang/{program?}', [InfaqController::class, 'store'])
+    ->name('infaq.sekarang.store');
