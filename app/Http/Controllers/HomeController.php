@@ -20,6 +20,13 @@ class HomeController extends Controller
             ->get();
 
         $programDonasis = ProgramDonasi::query()
+            ->where('is_active', true)
+            ->withCount([
+                'transaksis as jumlah_donatur' => fn ($q) => $q->where('status', 'verified'),
+            ])
+            ->withSum([
+                'transaksis as saldo_masuk' => fn ($q) => $q->where('status', 'verified'),
+            ], 'nominal')
             ->latest()
             ->get();
 

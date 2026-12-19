@@ -22,7 +22,7 @@ class ProgramDonasiForm
 
             Toggle::make('is_active')
                 ->label('Status Program')
-                ->helperText('Aktifkan untuk tampil di frontend')
+                ->helperText('Hanya 1 program yang boleh aktif. Mengaktifkan ini akan otomatis menonaktifkan program lain.')
                 ->default(true)
                 ->inline(false)
                 ->columnSpanFull(),
@@ -38,14 +38,14 @@ class ProgramDonasiForm
                 ->prefix('Rp')
                 ->disabled()
                 ->dehydrated(false)
-                ->formatStateUsing(fn (?ProgramDonasi $record): string => number_format($record?->saldo_masuk ?? 0, 0, ',', '.')),
+                ->formatStateUsing(fn (?ProgramDonasi $record): string => number_format((int) ($record?->saldo_masuk ?? 0), 0, ',', '.')),
 
             TextInput::make('saldo_kekurangan_preview')
                 ->label('Saldo Kekurangan (Otomatis)')
                 ->prefix('Rp')
                 ->disabled()
                 ->dehydrated(false)
-                ->formatStateUsing(fn (?ProgramDonasi $record): string => number_format($record?->saldo_kekurangan ?? 0, 0, ',', '.')),
+                ->formatStateUsing(fn (?ProgramDonasi $record): string => number_format((int) ($record?->saldo_kekurangan ?? 0), 0, ',', '.')),
 
             TextInput::make('detail_program')
                 ->label('Detail Program (Pisahkan dengan Koma)')

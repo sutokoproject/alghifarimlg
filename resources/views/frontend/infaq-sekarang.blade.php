@@ -1,15 +1,23 @@
 @extends('layouts.frontend')
 
 @section('content')
-    <div class="min-h-screen bg-white pb-16">
+    @php
+        $programs = $programDonasis ?? collect();
+        $aktif = $programAktif ?? $programs->first();
+        $kebutuhan = (int) ($aktif?->jumlah_kebutuhan ?? 0);
+        $masuk = (int) ($aktif?->saldo_masuk ?? 0);
+        $kekurangan = max(0, $kebutuhan - $masuk);
+        $persen = $kebutuhan > 0 ? min(100, round(($masuk / $kebutuhan) * 100)) : 0;
+        $fotoProgram = $aktif?->foto_path
+            ? \Illuminate\Support\Facades\Storage::disk('public')->url($aktif->foto_path)
+            : null;
+    @endphp
 
-        {{-- Banner Hero Slider --}}
+    <div class="min-h-screen bg-white pb-12">
+
+        {{-- 1. Hero Slider --}}
         @if ($sliders->isNotEmpty())
-            <section
-                class="mx-4 mt-4"
-                data-hero-slider
-                data-hero-card
-            >
+            <section class="mx-auto mt-4 w-full max-w-[430px] px-[18px]" data-hero-slider data-hero-card>
                 <div class="relative aspect-[16/9] w-full overflow-hidden rounded-2xl shadow-sm">
                     @foreach ($sliders as $index => $slider)
                         <div
@@ -43,17 +51,66 @@
             </section>
         @endif
 
-        <main class="mx-auto w-full max-w-[430px] px-[18px] pt-5">
+        <main class="mx-auto w-full max-w-[430px] space-y-5 pt-4">
+
+            {{-- 2. Card Program Donasi Aktif (Teks 1 -> Foto -> Teks 2) --}}
+            @if ($aktif)
+                <section class="overflow-hidden rounded-2xl bg-white">
+                    <div class="p-4">
+                        <h2 class="mt-2 text-base font-bold text-[#225979]">
+                            {{ $aktif->judul }}
+                        </h2>
+
+                        @if ($aktif->deskripsi_program)
+                            <p class="mt-2 pb-5 text-xs leading-relaxed text-gray-600">
+                                {{ $aktif->deskripsi_program }}
+                            </p>
+                        @endif
+
+                        @if ($fotoProgram)
+                            <div class="my-3.5 overflow-hidden rounded-xl bg-slate-100">
+                                <img
+                                    src="{{ $fotoProgram }}"
+                                    alt="{{ $aktif->judul }}"
+                                    class="h-auto w-full object-cover"
+                                >
+                            </div>
+                        @endif
+
+                        @if ($aktif->deskripsi_lanjutan)
+                            <div class="pt-5 text-xs leading-relaxed text-gray-600">
+                                {!! nl2br(e($aktif->deskripsi_lanjutan)) !!}
+                            </div>
+                        @endif
+
+                        <div class="mt-4 border-t border-slate-100 pt-3.5">
+                            <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                <div class="h-full rounded-full bg-[#225979] transition-all duration-500" style="width: {{ $persen }}%"></div>
+                            </div>
+                            <div class="mt-2 flex items-center justify-between text-xs">
+                                <div>
+                                    <span class="text-gray-500">Terkumpul:</span>
+                                    <strong class="text-[#225979]">Rp {{ number_format($masuk, 0, ',', '.') }}</strong>
+                                </div>
+                                <span class="font-semibold text-[#2687BB]">{{ $persen }}%</span>
+                            </div>
+                            <p class="mt-0.5 text-[11px] text-gray-500">
+                                Target: Rp {{ number_format($kebutuhan, 0, ',', '.') }} · Kekurangan: Rp {{ number_format($kekurangan, 0, ',', '.') }}
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            @endif
 
             {{-- Notifikasi Sukses / Error --}}
             @if (session('success'))
-                <div class="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-700">
+                <div class="mx-[18px] rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-700">
                     {{ session('success') }}
                 </div>
             @endif
 
             @if ($errors->any())
-                <div class="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+                <div class="mx-[18px] rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
                     <ul class="list-disc space-y-0.5 pl-4">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -62,268 +119,13 @@
                 </div>
             @endif
 
-            {{-- Card Formulir Infaq --}}
-            <section
-                id="form-infaq"
-                data-infaq-form
-                class="rounded-2xl bg-[#e5e5e5] p-[18px]"
-            >
-                <h1 class="text-sm font-bold text-[#225979]">
-                    Support Program Masjid Abu Dzar Al-Ghifari
-                </h1>
-
-                <form
-                    action="{{ route('infaq.sekarang.store') }}"
-                    method="POST"
-                >
-                    @csrf
-
-                    <div class="mt-4 space-y-4">
-                        <div>
-                            <label for="nama_lengkap" class="mb-2 block text-sm text-gray-700">
-                                Nama Lengkap
-                            </label>
-                            <input
-                                id="nama_lengkap"
-                                name="nama_lengkap"
-                                type="text"
-                                value="{{ old('nama_lengkap') }}"
-                                placeholder="Fulan..."
-                                required
-                                class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)]"
-                            >
-                        </div>
-
-                        <div>
-                            <label for="no_hp" class="mb-2 block text-sm text-gray-700">
-                                Nomor handphone (WhatsApp)
-                            </label>
-                            <input
-                                id="no_hp"
-                                name="no_hp"
-                                type="tel"
-                                value="{{ old('no_hp') }}"
-                                placeholder="08xxxxxx..."
-                                required
-                                class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)]"
-                            >
-                        </div>
-
-                        <div>
-                            <label for="alamat" class="mb-2 block text-sm text-gray-700">
-                                Alamat (Opsional)
-                            </label>
-                            <input
-                                id="alamat"
-                                name="alamat"
-                                type="text"
-                                value="{{ old('alamat') }}"
-                                placeholder="Griya Shanta..."
-                                class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)]"
-                            >
-                        </div>
-                    </div>
-
-                    <div class="mt-6">
-                        <p class="mb-3 text-sm text-gray-700">
-                            Pilih Nominal Donasi
-                        </p>
-
-                        <div class="flex gap-1.5 overflow-x-auto pb-2 text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                            @foreach ([50000, 100000, 25000, 10000] as $nominal)
-                                <button
-                                    type="button"
-                                    data-nominal-preset="{{ $nominal }}"
-                                    aria-pressed="false"
-                                    class="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-gray-400 px-4 text-sm leading-none text-gray-700 transition-all duration-200 hover:border-[#2687BB]"
-                                >
-                                    Rp. {{ number_format($nominal, 0, ',', '.') }}
-                                </button>
-                            @endforeach
-                        </div>
-
-                        <input
-                            name="nominal_donasi"
-                            type="text"
-                            inputmode="numeric"
-                            value="{{ old('nominal_donasi') }}"
-                            placeholder="Nominal Lain, Misal 1.000.000"
-                            required
-                            data-nominal-custom
-                            class="mt-2 h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-center text-xs outline-none transition-all duration-200 placeholder:text-xs placeholder:font-normal focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)]"
-                        >
-                    </div>
-
-                    <div class="mt-5 flex items-center justify-between gap-3">
-                        <div>
-                            <p class="text-sm font-semibold text-gray-700">Sembunyikan Nama Saya</p>
-                            <p class="text-xs text-gray-500">Tampil sebagai 'Hamba Allah' di daftar donatur</p>
-                        </div>
-
-                        <label class="relative inline-flex cursor-pointer items-center">
-                            <input
-                                type="checkbox"
-                                name="sembunyikan_nama"
-                                value="1"
-                                @checked(old('sembunyikan_nama'))
-                                class="peer sr-only"
-                            >
-                            <span class="h-6 w-10 rounded-full bg-gray-400 transition peer-checked:bg-[#225979]"></span>
-                            <span class="absolute left-1 h-4 w-4 rounded-full bg-white transition peer-checked:translate-x-4"></span>
-                        </label>
-                    </div>
-
-                    <div class="mt-5">
-                        <button
-                            type="submit"
-                            class="flex h-11 w-full items-center justify-center rounded-full bg-[#225979] text-sm font-semibold text-white shadow-sm transition hover:bg-[#2687BB] active:scale-[0.99]"
-                        >
-                            Donasi
-                        </button>
-                    </div>
-                </form>
-            </section>
-
-            {{-- Deskripsi Statis Program Masjid --}}
-            <article class="mt-6 space-y-4 text-[13px] leading-relaxed text-gray-600">
-                <p>
-                    Infaq yang Anda titipkan melalui <strong class="font-semibold text-[#225979]">Masjid Abu Dzar Al-Ghifari</strong> menjadi bagian dari aliran amal jariyah untuk menghidupkan rumah Allah, menguatkan pendidikan Islam, serta melayani kebutuhan jamaah setiap hari.
-                </p>
-
-                <div class="space-y-3">
-                    <div>
-                        <h2 class="text-sm font-bold text-[#225979]">1. Kajian Rutin Harian</h2>
-                        <p class="mt-1">
-                            Insya Allah diselenggarakan setiap hari pada waktu <strong>ba'da Subuh</strong> dan <strong>ba'da Maghrib</strong> dengan bimbingan <strong>23 asatidz/ustadz</strong> yang membahas tafsir, hadits, fiqih, adab, dan tazkiyatun nafs secara berkesinambungan.
-                        </p>
-                    </div>
-
-                    <div>
-                        <h2 class="text-sm font-bold text-[#225979]">2. Buka Puasa Gratis (Senin–Kamis)</h2>
-                        <p class="mt-1">
-                            Program penyediaan hidangan berbuka puasa gratis yang rutin hadir setiap hari <strong>Senin dan Kamis</strong> bagi jamaah, musafir, serta mahasiswa perantau di sekitar masjid.
-                        </p>
-                    </div>
-
-                    <div>
-                        <h2 class="text-sm font-bold text-[#225979]">3. Kajian Spesial &amp; Tabligh Akbar</h2>
-                        <p class="mt-1">
-                            Agenda kajian tematik dan momentum besar keislaman dengan menghadirkan <strong>ustadz-ustadz nasional maupun narasumber tamu</strong> agar dakwah semakin luas dan menyentuh berbagai lapisan masyarakat.
-                        </p>
-                    </div>
-
-                    <div>
-                        <h2 class="text-sm font-bold text-[#225979]">4. Operasional Dakwah &amp; Pemeliharaan Masjid</h2>
-                        <p class="mt-1">
-                            Menopang keberlangsungan fasilitas ibadah sehari-hari, meliputi:
-                        </p>
-                        <ul class="mt-1.5 list-disc space-y-1 pl-5 text-gray-600">
-                            <li>Pembayaran tagihan <strong>listrik</strong> (penerangan, sound system, pendingin ruangan).</li>
-                            <li>Tagihan <strong>PDAM</strong> dan kebutuhan air wudhu serta kebersihan sanitasi.</li>
-                            <li><strong>Operasional masjid</strong> (perlengkapan kajian, konsumsi pemateri, perawatan sarana, dan kebersihan harian).</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <p class="rounded-2xl border border-[#2687BB]/20 bg-[#2687BB]/5 px-4 py-3 text-xs text-[#225979]">
-                    Semoga setiap rupiah yang diinfaqkan diganti oleh Allah Ta'ala dengan keberkahan rezeki, kesehatan keluarga, dan pahala yang terus mengalir.
-                </p>
-            </article>
+            {{-- 3. Component Card Formulir Donasi --}}
+            @include('components.frontend.form-donasi', [
+                'programAktif' => $aktif,
+            ])
 
         </main>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Slider Hero
-            const sliderEl = document.querySelector('[data-hero-slider]');
-            if (sliderEl) {
-                const slides = Array.from(sliderEl.querySelectorAll('[data-hero-slide]'));
-                const dots = Array.from(sliderEl.querySelectorAll('[data-hero-dot]'));
-                let current = 0;
-
-                const showSlide = (index) => {
-                    if (!slides.length) return;
-                    current = (index + slides.length) % slides.length;
-
-                    slides.forEach((slide, i) => {
-                        const active = i === current;
-                        slide.classList.toggle('opacity-100', active);
-                        slide.classList.toggle('opacity-0', !active);
-                        slide.classList.toggle('pointer-events-none', !active);
-                        slide.setAttribute('aria-hidden', active ? 'false' : 'true');
-                    });
-
-                    dots.forEach((dot, i) => {
-                        const active = i === current;
-                        dot.setAttribute('aria-current', active ? 'true' : 'false');
-                        dot.classList.toggle('w-5', active);
-                        dot.classList.toggle('bg-[#2687BB]', active);
-                        dot.classList.toggle('w-1.5', !active);
-                        dot.classList.toggle('bg-gray-300', !active);
-                    });
-                };
-
-                dots.forEach((dot) => {
-                    dot.addEventListener('click', () => showSlide(Number(dot.dataset.heroDot)));
-                });
-
-                if (slides.length > 1) {
-                    setInterval(() => showSlide(current + 1), 4500);
-                }
-            }
-
-            // Preset & Format Rupiah Infaq
-            const formSection = document.querySelector('[data-infaq-form]');
-            if (!formSection) return;
-
-            const presets = Array.from(formSection.querySelectorAll('[data-nominal-preset]'));
-            const customInput = formSection.querySelector('[data-nominal-custom]');
-            if (!customInput) return;
-
-            const activeClasses = ['border-[#225979]', 'bg-[#225979]', 'font-semibold', 'text-white'];
-            const inactiveClasses = ['border-gray-400', 'text-gray-700', 'hover:border-[#2687BB]'];
-            const numberTextClasses = ['text-base', 'font-bold', 'tracking-wide', 'text-[#225979]'];
-            const placeholderTextClasses = ['text-xs', 'font-normal', 'tracking-normal', 'text-gray-700'];
-
-            const formatRupiah = (digits) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-
-            const syncInputScale = (hasValue) => {
-                numberTextClasses.forEach((cls) => customInput.classList.toggle(cls, hasValue));
-                placeholderTextClasses.forEach((cls) => customInput.classList.toggle(cls, !hasValue));
-            };
-
-            const syncPresetState = (activeValue) => {
-                presets.forEach((btn) => {
-                    const isMatch = activeValue !== '' && btn.dataset.nominalPreset === activeValue;
-                    btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
-                    activeClasses.forEach((cls) => btn.classList.toggle(cls, isMatch));
-                    inactiveClasses.forEach((cls) => btn.classList.toggle(cls, !isMatch));
-                });
-            };
-
-            const applyValue = (digits) => {
-                const formatted = digits ? formatRupiah(digits) : '';
-                customInput.value = formatted;
-                syncInputScale(Boolean(formatted));
-                syncPresetState(digits);
-            };
-
-            presets.forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const rawValue = btn.dataset.nominalPreset || '';
-                    const isAlreadyActive = btn.getAttribute('aria-pressed') === 'true';
-                    applyValue(isAlreadyActive ? '' : rawValue);
-                });
-            });
-
-            customInput.addEventListener('input', () => {
-                const digits = customInput.value.replace(/\D/g, '');
-                applyValue(digits);
-            });
-
-            const initialDigits = customInput.value.replace(/\D/g, '');
-            applyValue(initialDigits);
-        });
-    </script>
+    <script src="{{ asset('js/infaq-sekarang.js') }}" defer></script>
 @endsection

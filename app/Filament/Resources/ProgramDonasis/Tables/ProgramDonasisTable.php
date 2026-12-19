@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ProgramDonasis\Tables;
 use App\Models\ProgramDonasi;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
@@ -46,7 +47,16 @@ class ProgramDonasisTable
                     ->state(fn (ProgramDonasi $record): string => 'Rp ' . number_format($record->saldo_kekurangan, 0, ',', '.')),
 
                 ToggleColumn::make('is_active')
-                    ->label('Status'),
+                    ->label('Status')
+                    ->afterStateUpdated(function (ProgramDonasi $record, bool $state): void {
+                        if ($state) {
+                            Notification::make()
+                                ->title('Program aktif diperbarui')
+                                ->body("Program \"{$record->judul}\" sekarang aktif. Program lain otomatis dinonaktifkan.")
+                                ->info()
+                                ->send();
+                        }
+                    }),
             ])
             ->recordActions([
                 EditAction::make()

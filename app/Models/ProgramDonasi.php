@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
@@ -52,6 +53,20 @@ class ProgramDonasi extends Model
                 Storage::disk('public')->delete($path);
             }
         });
+
+        // Pastikan hanya 1 program donasi yang aktif (otomatis matikan yang lain)
+        static::saved(function (ProgramDonasi $program): void {
+            if (! $program->is_active) {
+                return;
+            }
+
+            DB::transaction(function () use ($program): void {
+                static::query()
+                    ->whereKeyNot($program->getKey())
+                    ->where('is_active', true)
+                    ->update(['is_active' => false]);
+            });
+        });
     }
 
     public static function normalizeFotoPath(mixed $value): ?string
@@ -92,6 +107,11 @@ class ProgramDonasi extends Model
         return $this->foto_path ? Storage::disk('public')->url($this->foto_path) : null;
     }
 
+    public function donasiOnlines(): HasMany
+    {
+        return $this->hasMany(DonasiOnline::class, 'program_donasi_id');
+    }
+
     public function transaksis(): HasMany
     {
         return $this->hasMany(DonasiTransaksi::class);
@@ -99,13 +119,9 @@ class ProgramDonasi extends Model
 
     public function getSaldoMasukAttribute(): int
     {
-        if (! class_exists(DonasiTransaksi::class) || ! Schema::hasTable('donasi_transaksis')) {
-            return 0;
-        }
-
-        return (int) $this->transaksis()
-            ->where('status', 'verified')
-            ->sum('nominal');
+        return (int) $this->donasiOnlines()
+            ->where('status', 'done')
+            ->sum('nominal_donasi');
     }
 
     public function getSaldoKekuranganAttribute(): int
