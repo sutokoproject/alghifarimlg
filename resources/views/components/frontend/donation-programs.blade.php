@@ -20,14 +20,14 @@
                     : array_filter(array_map('trim', explode(',', (string) ($program->detail_program ?? ''))));
             @endphp
 
-            <div class="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-[#13384E] via-[#225979] to-[#2687BB] shadow-md">
+            <div class="relative min-h-[215px] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-[#13384E] via-[#225979] to-[#2687BB] shadow-md sm:min-h-[235px]">
                 {{-- Ornamen gradasi & shape --}}
                 <div class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#F5F4D6]/15 blur-xl"></div>
                 <div class="pointer-events-none absolute -bottom-14 -left-10 h-44 w-44 rounded-full bg-cyan-300/15 blur-2xl"></div>
                 <div class="pointer-events-none absolute right-6 top-1/2 h-24 w-24 -translate-y-1/2 rotate-12 rounded-3xl border border-white/15 bg-white/5"></div>
                 <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(245,244,214,0.16),transparent_55%)]"></div>
 
-                <div class="relative z-10 flex h-full flex-col justify-between p-4 text-white">
+                <div class="relative z-10 flex min-h-[215px] flex-col justify-between gap-3 p-4 text-white sm:min-h-[235px]">
                     <div>
                         <p class="line-clamp-1 text-[11px] font-medium uppercase tracking-wider text-[#F5F4D6]/90">
                             {{ $program->judul }}
@@ -84,14 +84,14 @@
                     <div class="grid grid-cols-2 gap-2">
                         <a
                             href="{{ route('infaq.sekarang') }}"
-                            class="flex items-center justify-center gap-1.5 rounded-full bg-[#F5F4D6] px-2 py-2.5 text-[12px] font-semibold text-[#225979] transition-colors duration-200 hover:bg-[#225979] hover:text-[#F5F4D6] active:opacity-90"
+                            class="flex min-w-0 items-center justify-center gap-1.5 truncate rounded-full bg-[#F5F4D6] px-2 py-2.5 text-[10px] font-semibold text-[#225979] transition-colors duration-200 hover:bg-[#225979] hover:text-[#F5F4D6] active:opacity-90 sm:text-[12px]"
                         >
                             Infaq Sekarang
                         </a>
 
                         <a
                             href="#donatur-tetap"
-                            class="flex items-center justify-center gap-1.5 rounded-full bg-[#225979] px-2 py-2.5 text-[12px] font-semibold text-[#F5F4D6] transition-colors duration-200 hover:border-[#2687BB] hover:bg-[#2687BB] active:bg-[#225979]"
+                            class="flex min-w-0 items-center justify-center gap-1.5 truncate rounded-full bg-[#225979] px-2 py-2.5 text-[10px] font-semibold text-[#F5F4D6] transition-colors duration-200 hover:border-[#2687BB] hover:bg-[#2687BB] active:bg-[#225979] sm:text-[12px]"
                         >
                             Daftar Donatur Tetap
                         </a>

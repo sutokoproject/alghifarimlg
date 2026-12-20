@@ -7,7 +7,7 @@
         </h2>
 
         <a
-            href="#kajian"
+            href="{{ route('kajian-rutin') }}"
             class="flex items-center gap-1 text-[11px] font-medium text-gray-400 transition-colors duration-200 hover:text-[#2687BB] active:text-[#2687BB]"
             onclick="this.classList.add('text-[#2687BB]'); setTimeout(() => this.classList.remove('text-[#2687BB]'), 350)"
         >

@@ -4,7 +4,7 @@ namespace App\Filament\Resources\Events\Schemas;
 
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Schema;
@@ -49,10 +49,14 @@ class EventForm
                     ])
                     ->columnSpanFull(),
 
-                Textarea::make('deskripsi')
+                RichEditor::make('deskripsi')
                     ->label('Deskripsi Event')
-                    ->placeholder('Tuliskan deskripsi event...')
-                    ->rows(6)
+                    ->toolbarButtons([
+                        ['bold', 'italic', 'underline', 'strike'],
+                        ['h2', 'h3', 'alignStart', 'alignCenter', 'alignEnd'],
+                        ['bulletList', 'orderedList'],
+                        ['link', 'undo', 'redo'],
+                    ])
                     ->required()
                     ->columnSpanFull(),
             ]);

@@ -4,7 +4,7 @@ namespace App\Filament\Resources\DonaturTetaps\Schemas;
 
 use App\Models\DonaturTetapProgram;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -13,6 +13,13 @@ class DonaturTetapForm
 {
     public static function configure(Schema $schema): Schema
     {
+        $richToolbar = [
+            ['bold', 'italic', 'underline', 'strike'],
+            ['h2', 'h3', 'alignStart', 'alignCenter', 'alignEnd'],
+            ['bulletList', 'orderedList'],
+            ['link', 'undo', 'redo'],
+        ];
+
         return $schema->components([
             Section::make('Daftar Donatur Tetap')
                 ->schema([
@@ -22,9 +29,9 @@ class DonaturTetapForm
                         ->maxLength(255)
                         ->columnSpanFull(),
 
-                    Textarea::make('deskripsi_1')
+                    RichEditor::make('deskripsi_1')
                         ->label('Deskripsi 1')
-                        ->rows(4)
+                        ->toolbarButtons($richToolbar)
                         ->columnSpanFull(),
 
                     FileUpload::make('foto_1')
@@ -37,9 +44,9 @@ class DonaturTetapForm
                         ->dehydrated(fn ($state): bool => filled($state))
                         ->columnSpanFull(),
 
-                    Textarea::make('deskripsi_2')
+                    RichEditor::make('deskripsi_2')
                         ->label('Deskripsi 2')
-                        ->rows(4)
+                        ->toolbarButtons($richToolbar)
                         ->columnSpanFull(),
 
                     FileUpload::make('foto_2')
@@ -52,9 +59,9 @@ class DonaturTetapForm
                         ->dehydrated(fn ($state): bool => filled($state))
                         ->columnSpanFull(),
 
-                    Textarea::make('deskripsi_3')
+                    RichEditor::make('deskripsi_3')
                         ->label('Deskripsi 3')
-                        ->rows(4)
+                        ->toolbarButtons($richToolbar)
                         ->columnSpanFull(),
                 ]),
         ]);

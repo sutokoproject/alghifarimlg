@@ -5,8 +5,8 @@ namespace App\Filament\Resources\Beritas\Schemas;
 use App\Models\JenisBerita;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
@@ -45,10 +45,14 @@ class BeritaForm
                     ->displayFormat('d/m/Y')
                     ->required(),
 
-                Textarea::make('deskripsi')
+                RichEditor::make('deskripsi')
                     ->label('Deskripsi Berita')
-                    ->placeholder('Tuliskan deskripsi berita...')
-                    ->rows(6)
+                    ->toolbarButtons([
+                        ['bold', 'italic', 'underline', 'strike'],
+                        ['h2', 'h3', 'alignStart', 'alignCenter', 'alignEnd'],
+                        ['bulletList', 'orderedList'],
+                        ['link', 'undo', 'redo'],
+                    ])
                     ->required()
                     ->columnSpanFull(),
             ]);

@@ -4,7 +4,7 @@ namespace App\Filament\Resources\ProgramDonasis\Schemas;
 
 use App\Models\ProgramDonasi;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
@@ -52,9 +52,14 @@ class ProgramDonasiForm
                 ->placeholder('Kajian Rutin, Buka Puasa, Operasional')
                 ->columnSpanFull(),
 
-            Textarea::make('deskripsi_program')
+            RichEditor::make('deskripsi_program')
                 ->label('Deskripsi Program')
-                ->rows(3)
+                ->toolbarButtons([
+                    ['bold', 'italic', 'underline', 'strike'],
+                    ['h2', 'h3', 'alignStart', 'alignCenter', 'alignEnd'],
+                    ['bulletList', 'orderedList'],
+                    ['link', 'undo', 'redo'],
+                ])
                 ->columnSpanFull(),
 
             FileUpload::make('foto')
@@ -68,9 +73,14 @@ class ProgramDonasiForm
                 ->uploadProgressIndicatorPosition('right')
                 ->columnSpanFull(),
 
-            Textarea::make('deskripsi_lanjutan')
+            RichEditor::make('deskripsi_lanjutan')
                 ->label('Deskripsi Program Lanjutan')
-                ->rows(4)
+                ->toolbarButtons([
+                    ['bold', 'italic', 'underline', 'strike'],
+                    ['h2', 'h3', 'alignStart', 'alignCenter', 'alignEnd'],
+                    ['bulletList', 'orderedList'],
+                    ['link', 'undo', 'redo'],
+                ])
                 ->columnSpanFull(),
         ]);
     }

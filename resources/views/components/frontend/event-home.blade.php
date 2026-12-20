@@ -22,6 +22,12 @@
     <div class="flex snap-x snap-mandatory gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 
         @forelse ($events as $event)
+            @php
+                $eventDate = $event->tanggal ? \Carbon\Carbon::parse($event->tanggal)->startOfDay() : null;
+                $isFinished = isset($event->is_finished)
+                    ? (bool) $event->is_finished
+                    : ($eventDate ? $eventDate->lt(\Carbon\Carbon::today()) : false);
+            @endphp
 
             <article class="relative h-[340px] w-[256px] shrink-0 snap-start overflow-hidden rounded-[22px] bg-[#225979] shadow-sm" data-event-card>
 
@@ -37,12 +43,22 @@
                 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/10"></div>
 
                 <div class="absolute inset-x-0 bottom-0 p-4">
-                    <a
-                        href="{{ route('event.daftar', $event) }}"
-                        class="flex items-center justify-center gap-1.5 rounded-full bg-[#225979] px-4 py-2.5 text-[14px] font-semibold text-[#F5F4D6] transition-colors duration-200 hover:bg-[#2687BB] hover:text-[#F5F4D6] active:bg-[#225979]"
-                    >
-                        Daftar Sekarang
-                    </a>
+                    @if ($isFinished)
+                        <button
+                            type="button"
+                            disabled
+                            class="flex w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full bg-gray-500/90 px-4 py-2.5 text-[14px] font-semibold text-white/90"
+                        >
+                            Acara Selesai
+                        </button>
+                    @else
+                        <a
+                            href="{{ route('event.daftar', $event) }}"
+                            class="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#225979] px-4 py-2.5 text-[14px] font-semibold text-[#F5F4D6] transition-colors duration-200 hover:bg-[#2687BB] hover:text-[#F5F4D6] active:bg-[#225979]"
+                        >
+                            Daftar Sekarang
+                        </a>
+                    @endif
                 </div>
 
             </article>
