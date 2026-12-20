@@ -5,6 +5,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KajianRutinController;
 use App\Http\Controllers\BeritaController;
 use App\Http\Controllers\InfaqController;
+use App\Http\Controllers\PendaftarDonaturTetapController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -41,3 +42,9 @@ Route::get('/infaq-sekarang/{program?}', [InfaqController::class, 'index'])
 
 Route::post('/infaq-sekarang/{program?}', [InfaqController::class, 'store'])
     ->name('infaq.sekarang.store');
+
+Route::get('/pendaftar-donatur-tetap', [PendaftarDonaturTetapController::class, 'index'])
+    ->name('pendaftar-donatur-tetap.index');
+
+Route::post('/pendaftar-donatur-tetap', [PendaftarDonaturTetapController::class, 'store'])
+    ->name('pendaftar-donatur-tetap.store');

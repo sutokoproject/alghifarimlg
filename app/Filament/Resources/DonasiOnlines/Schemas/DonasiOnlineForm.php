@@ -2,11 +2,13 @@
 
 namespace App\Filament\Resources\DonasiOnlines\Schemas;
 
+use App\Models\PendaftarDonaturTetap;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 
 class DonasiOnlineForm
@@ -14,6 +16,45 @@ class DonasiOnlineForm
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
+            Select::make('donatur_tetap_id')
+                ->label('Ambil dari Donatur Tetap (Opsional)')
+                ->placeholder('Ketik atau pilih donatur tetap...')
+                ->options(fn (): array => PendaftarDonaturTetap::query()
+                    ->where('is_active', true)
+                    ->orderBy('nama')
+                    ->get()
+                    ->mapWithKeys(fn (PendaftarDonaturTetap $donatur): array => [
+                        $donatur->id => "{$donatur->nama} — Rp " . number_format((int) $donatur->nominal_komitmen, 0, ',', '.'),
+                    ])
+                    ->all())
+                ->searchable()
+                ->preload()
+                ->live()
+                ->dehydrated(false)
+                ->afterStateUpdated(function (?string $state, Set $set): void {
+                    if (blank($state)) {
+                        return;
+                    }
+
+                    $donatur = PendaftarDonaturTetap::query()->find($state);
+                    if (! $donatur) {
+                        return;
+                    }
+
+                    $set('nama', $donatur->nama);
+                    $set('no_handphone', $donatur->no_handphone);
+                    $set('alamat', $donatur->alamat);
+
+                    if ((int) $donatur->nominal_komitmen > 0) {
+                        $set(
+                            'nominal_donasi',
+                            number_format((int) $donatur->nominal_komitmen, 0, ',', '.')
+                        );
+                    }
+                })
+                ->helperText('Kosongkan jika input donatur manual. Memilih donatur tetap akan mengisi data di bawah otomatis.')
+                ->columnSpanFull(),
+
             TextInput::make('nama')
                 ->label('Nama Lengkap')
                 ->placeholder('Fulan....')
