@@ -11,6 +11,7 @@
         $fotoProgram = $aktif?->foto_path
             ? \Illuminate\Support\Facades\Storage::disk('public')->url($aktif->foto_path)
             : null;
+        $persenAman = (int) ($persen ?? 0);
     @endphp
 
     <div class="min-h-screen bg-white pb-12">
@@ -83,16 +84,24 @@
                             </div>
                         @endif
 
+                        @php
+                            $persenTampil = $kebutuhan > 0 ? min(100, round(($masuk / $kebutuhan) * 100)) : 0;
+                            $persenBar = $masuk > 0 ? max(2, min(100, ($masuk / $kebutuhan) * 100)) : 0;
+                        @endphp
+
                         <div class="mt-4 border-t border-slate-100 pt-3.5">
                             <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
-                                <div class="h-full rounded-full bg-[#225979] transition-all duration-500" style="width: {{ $persen }}%"></div>
+                                <div
+                                    @class(['h-full rounded-full bg-[#225979] transition-all duration-500'])
+                                    @style(['width: ' . number_format($persenBar, 2, '.', '') . '%'])
+                                ></div>
                             </div>
                             <div class="mt-2 flex items-center justify-between text-xs">
                                 <div>
                                     <span class="text-gray-500">Terkumpul:</span>
                                     <strong class="text-[#225979]">Rp {{ number_format($masuk, 0, ',', '.') }}</strong>
                                 </div>
-                                <span class="font-semibold text-[#2687BB]">{{ $persen }}%</span>
+                                <span class="font-semibold text-[#2687BB]">{{ $persenTampil }}%</span>
                             </div>
                             <p class="mt-0.5 text-[11px] text-gray-500">
                                 Target: Rp {{ number_format($kebutuhan, 0, ',', '.') }} · Kekurangan: Rp {{ number_format($kekurangan, 0, ',', '.') }}

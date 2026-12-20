@@ -1,23 +1,37 @@
 @php
-    $aktifProgram =$programAktif ?? \App\Models\ProgramDonasi::query()->where('is_active', true)->first();
+    $aktifProgram = $programAktif ?? \App\Models\ProgramDonasi::query()->where('is_active', true)->first();
     $oldNominal = old('nominal_donasi', '');
     $hasOldNominal = filled($oldNominal);
+    $waUrl = session('wa_url');
 @endphp
 
-<section id="donasi" data-donation-form class="mx-[18px] mt-5 rounded-2xl bg-[#e5e5e5] p-[18px]">
+<section
+    id="donasi"
+    data-donation-form
+    @if ($waUrl) data-wa-url="{{ $waUrl }}" @endif
+    class="mx-[18px] mt-5 rounded-2xl bg-[#e5e5e5] p-[18px]"
+>
     <h2 class="text-sm font-bold text-[#225979]">
         Simpan Hartamu Disurga
     </h2>
 
+    @if ($waUrl)
+        <div class="mt-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-800">
+            <p class="font-semibold">Donasi tersimpan sebagai Draft.</p>
+            <a
+                href="{{ $waUrl }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-2 inline-flex items-center justify-center rounded-full bg-[#225979] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2687BB]"
+            >
+                Buka WhatsApp Konfirmasi
+            </a>
+        </div>
+    @endif
+
     <form action="{{ route('infaq.sekarang.store') }}" method="POST" novalidate data-donation-submit-form>
         @csrf
         <input type="hidden" name="program_donasi_id" value="{{ $aktifProgram?->id }}">
-
-        <div
-            data-donation-error
-            role="alert"
-            class="mt-3 hidden rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
-        ></div>
 
         <div class="mt-4 space-y-4">
             <div>
@@ -43,6 +57,8 @@
                 <input
                     type="tel"
                     name="no_hp"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
                     value="{{ old('no_hp') }}"
                     placeholder="08xxxxxx..."
                     required
@@ -84,16 +100,15 @@
             </div>
 
             <input
-                type="tel"
-                name="no_hp"
+                type="text"
+                name="nominal_donasi"
                 inputmode="numeric"
-                pattern="[0-9]*"
-                value="{{ old('no_hp') }}"
-                placeholder="08xxxxxx..."
+                value="{{ $oldNominal }}"
+                placeholder="Nominal Lain, Misal 1.000.000"
                 required
                 data-donation-input
-                data-required-hp
-                class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)]"
+                data-nominal-custom
+                class="mt-2 h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-center outline-none transition-all duration-200 placeholder:text-xs placeholder:font-normal placeholder:tracking-normal placeholder:text-gray-500 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)] {{ $hasOldNominal ? 'text-lg font-bold tracking-wide text-[#225979] tabular-nums' : 'text-xs' }}"
             >
         </div>
 
@@ -108,6 +123,7 @@
                     type="checkbox"
                     name="sembunyikan_nama"
                     value="1"
+                    data-hide-name-toggle
                     @checked(old('sembunyikan_nama'))
                     class="peer sr-only"
                 >

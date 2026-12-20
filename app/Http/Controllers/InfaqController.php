@@ -65,23 +65,49 @@ class InfaqController extends Controller
         }
 
         // Prioritaskan program yang sedang aktif saat submit; fallback ke input tersembunyi jika ada
-        $programId = ProgramDonasi::query()->where('is_active', true)->value('id')
-            ?? ($validated['program_donasi_id'] ?? null);
+        $programAktif = ProgramDonasi::query()->where('is_active', true)->first();
+        $programId = $programAktif?->id ?? ($validated['program_donasi_id'] ?? null);
 
-        DonasiOnline::query()->create([
+        $donasi = DonasiOnline::query()->create([
             'program_donasi_id' => $programId,
             'nama' => $validated['nama_lengkap'],
-            'no_handphone' => $validated['no_hp'],
-            'alamat' => $validated['alamat'] ?? null,
+            'no_handphone' => preg_replace('/\D/', '', $validated['no_hp']),
+            'alamat' => filled($validated['alamat'] ?? null) ? trim($validated['alamat']) : null,
             'nominal_donasi' => $nominalAngka,
             'tanggal' => now()->toDateString(),
             'status' => 'draft',
             'sembunyikan_nama' => $request->boolean('sembunyikan_nama'),
         ]);
 
-        return back()->with(
-            'success',
-            'Jazakumullahu khairan, infaq Anda sebesar Rp ' . number_format($nominalAngka, 0, ',', '.') . ' telah tercatat dan menunggu verifikasi.'
-        );
+        $nama = trim($validated['nama_lengkap']);
+        $alamat = filled($validated['alamat'] ?? null) ? trim($validated['alamat']) : null;
+        $nominalFormatted = 'Rp ' . number_format($nominalAngka, 0, ',', '.');
+        $judulProgram = $programAktif?->judul ?? 'Program Donasi Masjid';
+
+        $barisIdentitas = $alamat
+            ? "Saya *{$nama}* dari *{$alamat}*"
+            : "Saya *{$nama}*";
+
+        $pesan = implode("\n", [
+            'Assalamu’alaikum Warahmatullahi Wabarakatuh Admin,',
+            '',
+            "{$barisIdentitas} ingin melakukan konfirmasi donasi melalui layanan Donasi Online.",
+            '',
+            "• Program: {$judulProgram}",
+            "• Nominal: *{$nominalFormatted}*",
+            '• Tampilan Nama: ' . ($request->boolean('sembunyikan_nama') ? 'Hamba Allah' : $nama),
+            '',
+            'Mohon informasi rekening tujuan serta langkah verifikasi selanjutnya. Jazakumullahu khairan.',
+        ]);
+
+        $waAdmin = preg_replace('/\D/', '', (string) config('services.masjid.whatsapp', env('MASJID_WHATSAPP', '089676524908')));
+        $waUrl = 'https://wa.me/' . $waAdmin . '?text=' . rawurlencode($pesan);
+
+        return back()
+            ->with(
+                'success',
+                "Jazakumullahu khairan, infaq Anda sebesar {$nominalFormatted} telah tercatat (Draft). Mengarahkan ke WhatsApp..."
+            )
+            ->with('wa_url', $waUrl);
     }
 }

@@ -87,6 +87,42 @@ export function initFormDonasi() {
             });
         }
 
+        const hideNameToggle = formSection.querySelector('[data-hide-name-toggle]');
+        const anonymousName = 'Hamba Allah';
+
+        if (hideNameToggle && namaInput) {
+            const applyHideNameState = () => {
+                if (hideNameToggle.checked) {
+                    const currentVal = String(namaInput.value || '').trim();
+                    if (currentVal && currentVal !== anonymousName) {
+                        namaInput.dataset.previousName = currentVal;
+                    }
+                    namaInput.value = anonymousName;
+                    syncInputVisual(namaInput);
+                    namaInput.dispatchEvent(new Event('input', { bubbles: true }));
+                } else if (String(namaInput.value || '').trim() === anonymousName) {
+                    namaInput.value = namaInput.dataset.previousName || '';
+                    delete namaInput.dataset.previousName;
+                    syncInputVisual(namaInput);
+                    namaInput.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            };
+
+            hideNameToggle.addEventListener('change', applyHideNameState);
+
+            namaInput.addEventListener('input', () => {
+                if (hideNameToggle.checked && String(namaInput.value || '').trim() !== anonymousName) {
+                    hideNameToggle.checked = false;
+                    delete namaInput.dataset.previousName;
+                }
+            });
+
+            if (hideNameToggle.checked && !String(namaInput.value || '').trim()) {
+                namaInput.value = anonymousName;
+                syncInputVisual(namaInput);
+            }
+        }
+
         presets.forEach((btn) => {
             btn.addEventListener('click', (event) => {
                 event.preventDefault();
@@ -111,6 +147,14 @@ export function initFormDonasi() {
                 }
             });
         });
+
+        const waUrl = formSection.dataset.waUrl;
+        if (waUrl) {
+            const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+            if (!popup) {
+                window.location.href = waUrl;
+            }
+        }
 
         if (customNominal) {
             customNominal.addEventListener('input', () => {

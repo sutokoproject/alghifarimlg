@@ -8,9 +8,12 @@
             @php
                 $target = (int) ($program->jumlah_kebutuhan ?? 0);
                 $saldoMasuk = (int) ($program->saldo_masuk ?? 0);
-                $jumlahDonatur = (int) ($program->jumlah_donatur ?? 0);
+                $jumlahDonatur = (int) ($program->donatur_done_count ?? $program->jumlah_donatur ?? 0);
                 $kekurangan = (int) ($program->saldo_kekurangan ?? max(0, $target - $saldoMasuk));
                 $persen = $target > 0 ? min(100, (int) round(($saldoMasuk / $target) * 100)) : 0;
+                $persenVisual = $target > 0 && $saldoMasuk > 0
+                    ? max(2, min(100, round(($saldoMasuk / $target) * 100, 2)))
+                    : 0;
 
                 $details = is_array($program->detail_program)
                     ? $program->detail_program
@@ -52,8 +55,8 @@
 
                         <div class="mt-1.5 h-[9px] w-full overflow-hidden rounded-full bg-white/25">
                             <div
-                                class="h-full rounded-full bg-[#F5F4D6] transition-all duration-500"
-                                style="width: {{ $persen }}%"
+                                @class(['h-full rounded-full bg-[#F5F4D6] transition-all duration-500'])
+                                @style(['width: ' . number_format($persenVisual, 2, '.', '') . '%'])
                             ></div>
                         </div>
 
@@ -81,16 +84,14 @@
                     <div class="grid grid-cols-2 gap-2">
                         <a
                             href="{{ route('infaq.sekarang') }}"
-                            onclick="this.animate([{backgroundColor:'#225979'},{backgroundColor:'#F5F4D6'}],{duration:100})"
-                            class="flex items-center justify-center gap-1.5 rounded-full bg-[#F5F4D6] px-2 py-2.5 text-[12px] font-semibold text-[#225979] transition-colors duration-200 hover:bg-white active:bg-[#F5F4D6]"
+                            class="flex items-center justify-center gap-1.5 rounded-full bg-[#F5F4D6] px-2 py-2.5 text-[12px] font-semibold text-[#225979] transition-colors duration-200 hover:bg-[#225979] hover:text-[#F5F4D6] active:opacity-90"
                         >
                             Infaq Sekarang
                         </a>
 
                         <a
                             href="#donatur-tetap"
-                            onclick="this.animate([{backgroundColor:'#F5F4D6'},{backgroundColor:'#225979'}],{duration:100})"
-                            class="flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-[#13384E]/70 px-2 py-2.5 text-[12px] font-semibold text-[#F5F4D6] backdrop-blur-sm transition-colors duration-200 hover:bg-[#13384E] active:bg-[#225979]"
+                            class="flex items-center justify-center gap-1.5 rounded-full bg-[#225979] px-2 py-2.5 text-[12px] font-semibold text-[#F5F4D6] transition-colors duration-200 hover:border-[#2687BB] hover:bg-[#2687BB] active:bg-[#225979]"
                         >
                             Daftar Donatur Tetap
                         </a>

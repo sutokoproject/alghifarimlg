@@ -104,7 +104,11 @@ class ProgramDonasi extends Model
 
     public function getFotoUrlAttribute(): ?string
     {
-        return $this->foto_path ? Storage::disk('public')->url($this->foto_path) : null;
+        if (! $this->foto_path) {
+            return null;
+        }
+
+        return asset('storage/' . ltrim($this->foto_path, '/'));
     }
 
     public function donasiOnlines(): HasMany
@@ -122,6 +126,13 @@ class ProgramDonasi extends Model
         return (int) $this->donasiOnlines()
             ->where('status', 'done')
             ->sum('nominal_donasi');
+    }
+
+    public function getJumlahDonaturAttribute(): int
+    {
+        return (int) $this->donasiOnlines()
+            ->whereRaw('LOWER(status) = ?', ['done'])
+            ->count();
     }
 
     public function getSaldoKekuranganAttribute(): int
