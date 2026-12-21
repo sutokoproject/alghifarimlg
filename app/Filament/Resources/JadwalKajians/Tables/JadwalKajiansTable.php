@@ -56,18 +56,45 @@ class JadwalKajiansTable
                 TextColumn::make('pekan')
                     ->label('Pekan')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => collect($state ?? [])
-                        ->map(fn ($item) => match ($item) {
-                            'pekan_1' => 'Pekan 1',
-                            'pekan_2' => 'Pekan 2',
-                            'pekan_3' => 'Pekan 3',
-                            'pekan_4' => 'Pekan 4',
-                            'pekan_5' => 'Pekan 5',
-                            'full' => 'Full',
-                            default => $item,
-                        })
-                        ->implode(', ')
-                    )
+                    ->state(function ($record): array {
+                        $raw = $record->pekan ?? [];
+
+                        if (is_array($raw)) {
+                            $items = $raw;
+                        } else {
+                            $decoded = json_decode((string) $raw, true);
+                            $items = json_last_error() === JSON_ERROR_NONE && is_array($decoded)
+                                ? $decoded
+                                : [$raw];
+                        }
+
+                        $urutanPekan = [
+                            'pekan_1' => 1,
+                            'pekan_2' => 2,
+                            'pekan_3' => 3,
+                            'pekan_4' => 4,
+                            'pekan_5' => 5,
+                            'full' => 6,
+                        ];
+
+                        return collect($items)
+                            ->flatten()
+                            ->filter(fn ($item) => filled($item))
+                            ->map(fn ($item) => trim((string) $item))
+                            ->unique()
+                            ->sortBy(fn (string $item): int => $urutanPekan[$item] ?? 99)
+                            ->values()
+                            ->all();
+                    })
+                    ->formatStateUsing(fn ($state): string => match ((string) $state) {
+                        'pekan_1' => 'Pekan 1',
+                        'pekan_2' => 'Pekan 2',
+                        'pekan_3' => 'Pekan 3',
+                        'pekan_4' => 'Pekan 4',
+                        'pekan_5' => 'Pekan 5',
+                        'full' => 'Full',
+                        default => (string) $state,
+                    })
                     ->wrap(),
 
                 TextColumn::make('kategori')

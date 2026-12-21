@@ -42,7 +42,6 @@ class PendaftarDonaturTetapForm
                         ->options([
                             'draft' => 'Draft',
                             'verified' => 'Terverifikasi',
-                            'inactive' => 'Nonaktif',
                         ])
                         ->default('draft')
                         ->required(),

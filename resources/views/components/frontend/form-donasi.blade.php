@@ -104,7 +104,7 @@
                 name="nominal_donasi"
                 inputmode="numeric"
                 value="{{ $oldNominal }}"
-                placeholder="Nominal Lain, Misal 1.000.000"
+                placeholder="Input Nominal Lain, Misal 1.000.000"
                 required
                 data-donation-input
                 data-nominal-custom

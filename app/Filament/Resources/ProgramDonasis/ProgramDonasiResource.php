@@ -19,7 +19,7 @@ class ProgramDonasiResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Program Donasi';
 
-    protected static ?string $navigationLabel = 'Infaq Sekarang';
+    protected static ?string $navigationLabel = 'Program Donasi';
 
     protected static ?string $modelLabel = 'Infaq Sekarang';
 

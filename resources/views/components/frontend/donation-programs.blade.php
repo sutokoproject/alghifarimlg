@@ -6,13 +6,20 @@
     <div class="space-y-5">
         @forelse ($programDonasis as $program)
             @php
-                $target = (int) ($program->jumlah_kebutuhan ?? 0);
-                $saldoMasuk = (int) ($program->saldo_masuk ?? 0);
+                $target = (float) ($program->jumlah_kebutuhan ?? $program->target_dana ?? 0);
+                $saldoMasuk = (float) ($program->saldo_masuk ?? $program->total_masuk ?? 0);
                 $jumlahDonatur = (int) ($program->donatur_done_count ?? $program->jumlah_donatur ?? 0);
-                $kekurangan = (int) ($program->saldo_kekurangan ?? max(0, $target - $saldoMasuk));
-                $persen = $target > 0 ? min(100, (int) round(($saldoMasuk / $target) * 100)) : 0;
+                $kekurangan = isset($program->saldo_kekurangan)
+                    ? (float) $program->saldo_kekurangan
+                    : max(0, $target - $saldoMasuk);
+
+                $ratio = $target > 0 ? min(100, ($saldoMasuk / $target) * 100) : 0;
+                $persen = $ratio > 0 && $ratio < 1
+                    ? number_format($ratio, 1, ',', '.')
+                    : (string) (int) round($ratio);
+
                 $persenVisual = $target > 0 && $saldoMasuk > 0
-                    ? max(2, min(100, round(($saldoMasuk / $target) * 100, 2)))
+                    ? max(2, min(100, round($ratio, 2)))
                     : 0;
 
                 $details = is_array($program->detail_program)
@@ -39,57 +46,69 @@
                 </div>
 
                 <div class="relative z-10 flex min-h-[215px] flex-col justify-between gap-3 p-4 text-white sm:min-h-[235px]">
-                    <div>
-                        <p class="line-clamp-1 text-[11px] font-medium uppercase tracking-wider text-[#F5F4D6]/90">
-                            {{ $program->judul }}
-                        </p>
-                        <h3 class="mt-1 text-[clamp(18px,10vw,32px)] font-semibold leading-tight">
-                            Rp. {{ number_format($target, 0, ',', '.') }}
-                        </h3>
-                    </div>
+<div>
+    <p class="line-clamp-1 text-lg font-medium uppercase tracking-wider text-[#F5F4D6]">
+        {{ $program->judul }}
+    </p>
+    <p class="mt-1 text-[10px] font-medium text-[#F5F4D6]">
+        Saldo Masuk
+    </p>
+    <h3 class="text-[clamp(18px,10vw,32px)] font-semibold leading-tight tabular-nums">
+        Rp. {{ number_format($saldoMasuk, 0, ',', '.') }}
+    </h3>
+
+    <div class="mt-2 flex items-center gap-1.5 text-[10px] leading-tight">
+        <span class="text-white/80">Total Kebutuhan</span>
+        <span class="font-bold text-[#F5F4D6] tabular-nums">
+            Rp {{ number_format($target, 0, ',', '.') }}
+        </span>
+    </div>
+
+    <div class="mt-1 h-[9px] w-full overflow-hidden rounded-full bg-white/25">
+        <div
+            @class(['h-full rounded-full bg-[#F5F4D6] transition-all duration-500'])
+            @style(['width: ' . number_format($persenVisual, 2, '.', '') . '%'])
+        ></div>
+    </div>
+
+    <div class="mt-1 grid grid-cols-3 items-start gap-1.5 text-[9px] leading-tight">
+        <div class="min-w-0">
+            <p class="text-white/80">Kekurangan</p>
+            <p class="font-bold text-amber-200 tabular-nums">
+                Rp {{ number_format($kekurangan, 0, ',', '.') }}
+            </p>
+        </div>
+
+        <div class="min-w-0 text-center">
+            <p class="text-white/80">Donatur</p>
+            <p class="font-bold text-[#F5F4D6] tabular-nums">
+                {{ number_format($jumlahDonatur, 0, ',', '.') }} Orang
+            </p>
+        </div>
+
+        <div class="min-w-0 text-right">
+            <p class="text-white/80">Persentase</p>
+            <p class="font-bold text-[#F5F4D6] tabular-nums">
+                {{ $persen }}%
+            </p>
+        </div>
+    </div>
+</div>
 
                     <div>
                         <div class="flex items-center justify-between text-[11px] font-medium text-white/90">
                             <span>Detail Program</span>
-                            <span>{{ $persen }}%</span>
                         </div>
 
                         @if (!empty($details))
                             <div class="mt-1 flex w-full min-w-0 flex-nowrap gap-1 overflow-hidden">
                                 @foreach ($details as $detail)
-                                    <span class="flex min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-full bg-[#F5F4D6] px-1.5 py-1 text-center text-[clamp(5px,1.7vw,8px)] font-medium leading-tight text-[#225979]">
+                                    <span class="flex min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-full border border-[#F5F4D6]/80 bg-transparent px-1.5 py-1 text-center text-[clamp(5px,1.7vw,8px)] font-medium leading-tight text-[#F5F4D6]">
                                         {{ $detail }}
                                     </span>
                                 @endforeach
                             </div>
                         @endif
-
-                        <div class="mt-1.5 h-[9px] w-full overflow-hidden rounded-full bg-white/25">
-                            <div
-                                @class(['h-full rounded-full bg-[#F5F4D6] transition-all duration-500'])
-                                @style(['width: ' . number_format($persenVisual, 2, '.', '') . '%'])
-                            ></div>
-                        </div>
-
-                        <div class="mt-1 grid grid-cols-3 items-center gap-1 text-[9px]">
-                            <p class="truncate">
-                                Saldo Masuk
-                                <span class="font-bold text-[#F5F4D6]">
-                                    Rp {{ number_format($saldoMasuk, 0, ',', '.') }}
-                                </span>
-                            </p>
-
-                            <p class="text-center">
-                                <span class="font-bold text-[#F5F4D6]">{{ number_format($jumlahDonatur, 0, ',', '.') }}</span> Donatur
-                            </p>
-
-                            <p class="truncate text-right">
-                                Kekurangan
-                                <span class="font-bold text-amber-200">
-                                    Rp {{ number_format($kekurangan, 0, ',', '.') }}
-                                </span>
-                            </p>
-                        </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">

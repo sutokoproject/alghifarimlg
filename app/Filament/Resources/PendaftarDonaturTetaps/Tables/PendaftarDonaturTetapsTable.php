@@ -40,12 +40,10 @@ class PendaftarDonaturTetapsTable
                     ->badge()
                     ->formatStateUsing(fn (?string $state): string => match ($state) {
                         'verified' => 'Terverifikasi',
-                        'inactive' => 'Nonaktif',
                         default => 'Draft',
                     })
                     ->color(fn (?string $state): string => match ($state) {
                         'verified' => 'success',
-                        'inactive' => 'danger',
                         default => 'gray',
                     })
                     ->sortable(),
@@ -60,6 +58,7 @@ class PendaftarDonaturTetapsTable
                             ->send();
                     }),
             ])
+            ->defaultSort('created_at', 'desc')
             ->recordActions([
                 EditAction::make()
                     ->label('Edit')

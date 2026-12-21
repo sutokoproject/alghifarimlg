@@ -60,11 +60,7 @@ class AdminPanelProvider extends PanelProvider
                     ->icon('heroicon-o-newspaper'),
 
                 NavigationGroup::make()
-                    ->label('Kajian Rutin')
-                    ->icon('heroicon-o-calendar-days'),
-
-                NavigationGroup::make()
-                    ->label('Event & Kajian Spesial')
+                    ->label('Kajian & Event')
                     ->icon('heroicon-o-calendar-days'),
             ])
             ->resources([
@@ -76,10 +72,6 @@ class AdminPanelProvider extends PanelProvider
                 Pages\Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
-            ->widgets([
-                Widgets\AccountWidget::class,
-                Widgets\FilamentInfoWidget::class,
-            ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): string => Blade::render('

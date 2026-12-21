@@ -15,7 +15,7 @@ class JadwalKajianResource extends Resource
 {
     protected static ?string $model = JadwalKajian::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kajian Rutin';
+    protected static string|UnitEnum|null $navigationGroup = 'Kajian & Event';
 
     protected static ?string $navigationLabel = 'Jadwal Kajian';
 

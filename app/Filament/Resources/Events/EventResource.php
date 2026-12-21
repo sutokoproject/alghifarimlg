@@ -15,7 +15,7 @@ class EventResource extends Resource
 {
     protected static ?string $model = Event::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Event & Kajian Spesial';
+    protected static string|UnitEnum|null $navigationGroup = 'Kajian & Event';
 
     protected static ?string $navigationLabel = 'Event';
 

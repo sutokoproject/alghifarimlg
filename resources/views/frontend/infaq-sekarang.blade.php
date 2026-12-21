@@ -4,14 +4,28 @@
     @php
         $programs = $programDonasis ?? collect();
         $aktif = $programAktif ?? $programs->first();
-        $kebutuhan = (int) ($aktif?->jumlah_kebutuhan ?? 0);
-        $masuk = (int) ($aktif?->saldo_masuk ?? 0);
+        $kebutuhan = (float) ($aktif?->jumlah_kebutuhan ?? 0);
+        $masuk = (float) ($aktif?->saldo_masuk ?? 0);
         $kekurangan = max(0, $kebutuhan - $masuk);
-        $persen = $kebutuhan > 0 ? min(100, round(($masuk / $kebutuhan) * 100)) : 0;
         $fotoProgram = $aktif?->foto_path
             ? \Illuminate\Support\Facades\Storage::disk('public')->url($aktif->foto_path)
             : null;
-        $persenAman = (int) ($persen ?? 0);
+
+        $rasio = $kebutuhan > 0 ? min(100, ($masuk / $kebutuhan) * 100) : 0;
+
+        if ($rasio <= 0) {
+            $persenTampil = '0';
+        } elseif ($rasio < 0.01) {
+            $persenTampil = '<0,01';
+        } elseif ($rasio < 1) {
+            $persenTampil = rtrim(rtrim(number_format($rasio, 2, ',', '.'), '0'), ',');
+        } else {
+            $persenTampil = rtrim(rtrim(number_format($rasio, 1, ',', '.'), '0'), ',');
+        }
+
+        $persenBar = $masuk > 0 && $kebutuhan > 0
+            ? max(2, min(100, $rasio))
+            : 0;
     @endphp
 
     <div class="min-h-screen bg-white pb-6">
@@ -56,11 +70,6 @@
                         </div>
                     @endif
 
-                    @php
-                        $persenTampil = $kebutuhan > 0 ? min(100, round(($masuk / $kebutuhan) * 100)) : 0;
-                        $persenBar = $masuk > 0 ? max(2, min(100, ($masuk / $kebutuhan) * 100)) : 0;
-                    @endphp
-
                     <div class="mt-4 border-t border-slate-100 pt-3.5">
                         <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
                             <div
@@ -73,7 +82,7 @@
                                 <span class="text-gray-500">Terkumpul:</span>
                                 <strong class="text-[#225979]">Rp {{ number_format($masuk, 0, ',', '.') }}</strong>
                             </div>
-                            <span class="font-semibold text-[#2687BB]">{{ $persenTampil }}%</span>
+                            <span class="font-semibold text-[#2687BB] tabular-nums">{{ $persenTampil }}%</span>
                         </div>
                         <p class="mt-0.5 text-[11px] text-gray-500">
                             Target: Rp {{ number_format($kebutuhan, 0, ',', '.') }} · Kekurangan: Rp {{ number_format($kekurangan, 0, ',', '.') }}

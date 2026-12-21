@@ -21,6 +21,7 @@ class DonasiOnlineForm
                 ->placeholder('Ketik atau pilih donatur tetap...')
                 ->options(fn (): array => PendaftarDonaturTetap::query()
                     ->where('is_active', true)
+                    ->where('status', 'verified')
                     ->orderBy('nama')
                     ->get()
                     ->mapWithKeys(fn (PendaftarDonaturTetap $donatur): array => [
@@ -36,7 +37,11 @@ class DonasiOnlineForm
                         return;
                     }
 
-                    $donatur = PendaftarDonaturTetap::query()->find($state);
+                    $donatur = PendaftarDonaturTetap::query()
+                        ->where('is_active', true)
+                        ->where('status', 'verified')
+                        ->find($state);
+
                     if (! $donatur) {
                         return;
                     }
@@ -52,7 +57,7 @@ class DonasiOnlineForm
                         );
                     }
                 })
-                ->helperText('Kosongkan jika input donatur manual. Memilih donatur tetap akan mengisi data di bawah otomatis.')
+                ->helperText('Kosongkan jika input donatur manual. Hanya menampilkan donatur tetap yang sudah terverifikasi.')
                 ->columnSpanFull(),
 
             TextInput::make('nama')

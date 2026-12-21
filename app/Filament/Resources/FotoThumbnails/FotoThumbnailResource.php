@@ -15,7 +15,7 @@ class FotoThumbnailResource extends Resource
 {
     protected static ?string $model = FotoThumbnail::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kajian Rutin';
+    protected static string|UnitEnum|null $navigationGroup = 'Kajian & Event';
 
     protected static ?string $navigationLabel = 'Foto Thumbnail';
 
