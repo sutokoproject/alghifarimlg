@@ -23,10 +23,12 @@ class DonasiOnlinesTable
             ->columns([
                 TextColumn::make('no')
                     ->label('No')
-                    ->rowIndex(),
+                    ->rowIndex()
+                    ->visibleFrom('md'),
 
                 TextColumn::make('nama_tampil')
                     ->label('Nama')
+                    ->visibleFrom('md')
                     ->searchable(query: function (Builder $query, string $search): Builder {
                         return $query->where(function (Builder $q) use ($search) {
                             $q->where('nama', 'like', "%{$search}%")
@@ -36,22 +38,30 @@ class DonasiOnlinesTable
 
                 TextColumn::make('no_handphone')
                     ->label('No. Handphone')
+                    ->visibleFrom('md')
                     ->searchable(),
 
                 TextColumn::make('alamat')
                     ->label('Alamat')
                     ->placeholder('-')
-                    ->limit(35),
+                    ->limit(35)
+                    ->visibleFrom('md'),
 
                 TextColumn::make('nominal_donasi')
                     ->label('Nominal Donasi')
                     ->money('IDR', locale: 'id')
-                    ->sortable(),
+                    ->sortable()
+                    ->extraAttributes([
+                        'class' => 'whitespace-nowrap tabular-nums text-xs sm:text-sm',
+                    ]),
 
                 TextColumn::make('tanggal')
                     ->label('Tanggal')
                     ->date('d/m/Y')
-                    ->sortable(),
+                    ->sortable()
+                    ->extraAttributes([
+                        'class' => 'whitespace-nowrap text-xs sm:text-sm',
+                    ]),
 
                 TextColumn::make('status')
                     ->label('Status')
@@ -60,7 +70,10 @@ class DonasiOnlinesTable
                     ->color(fn (string $state): string => match ($state) {
                         'done' => 'success',
                         default => 'warning',
-                    }),
+                    })
+                    ->extraAttributes([
+                        'class' => 'whitespace-nowrap',
+                    ]),
             ])
             ->filters([
                 SelectFilter::make('program_donasi_id')
@@ -136,6 +149,9 @@ class DonasiOnlinesTable
                     ->modalHeading('Edit Donasi Online')
                     ->modalWidth(Width::Medium)
                     ->modalSubmitActionLabel('Simpan Perubahan')
+                    ->extraAttributes([
+                        'class' => 'donasi-action-btn',
+                    ])
                     ->mutateDataUsing(function (array $data): array {
                         $digits = (int) preg_replace('/\D/', '', (string) ($data['nominal_donasi'] ?? 0));
 
@@ -149,7 +165,14 @@ class DonasiOnlinesTable
 
                         return $data;
                     }),
-                DeleteAction::make(),
+                DeleteAction::make()
+                    ->extraAttributes([
+                        'class' => 'donasi-action-btn',
+                    ]),
+            ])
+            ->actionsColumnLabel('Aksi')
+            ->extraAttributes([
+                'class' => 'max-w-full overflow-x-hidden',
             ]);
     }
 }

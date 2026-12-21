@@ -1,9 +1,15 @@
 <x-filament-panels::page>
-    <form wire:submit="save" class="space-y-6">
+    <form wire:submit="save" class="max-w-full">
         {{ $this->form }}
 
-        <div class="flex items-center justify-end gap-3">
-            <x-filament::button type="submit">
+        <div
+            style="margin-top: 28px;"
+            class="flex flex-col sm:flex-row sm:justify-end gap-3"
+        >
+            <x-filament::button
+                type="submit"
+                class="w-full sm:w-auto justify-center"
+            >
                 Simpan perubahan
             </x-filament::button>
         </div>

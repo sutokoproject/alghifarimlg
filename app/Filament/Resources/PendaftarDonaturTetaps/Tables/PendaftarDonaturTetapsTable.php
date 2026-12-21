@@ -18,22 +18,31 @@ class PendaftarDonaturTetapsTable
             ->columns([
                 TextColumn::make('id')
                     ->label('No.')
-                    ->rowIndex(),
+                    ->rowIndex()
+                    ->visibleFrom('md'),
 
                 TextColumn::make('nama')
                     ->label('Nama Donatur')
                     ->searchable()
                     ->sortable()
-                    ->wrap(),
+                    ->wrap()
+                    ->lineClamp(2)
+                    ->extraAttributes([
+                        'class' => 'min-w-[110px] max-w-[150px] md:max-w-none text-xs sm:text-sm',
+                    ]),
 
                 TextColumn::make('no_handphone')
                     ->label('No. WhatsApp')
-                    ->searchable(),
+                    ->searchable()
+                    ->visibleFrom('md'),
 
                 TextColumn::make('nominal_komitmen')
                     ->label('Komitmen')
                     ->money('IDR', locale: 'id')
-                    ->sortable(),
+                    ->sortable()
+                    ->extraAttributes([
+                        'class' => 'whitespace-nowrap tabular-nums text-xs sm:text-sm',
+                    ]),
 
                 TextColumn::make('status')
                     ->label('Status')
@@ -46,10 +55,14 @@ class PendaftarDonaturTetapsTable
                         'verified' => 'success',
                         default => 'gray',
                     })
-                    ->sortable(),
+                    ->sortable()
+                    ->extraAttributes([
+                        'class' => 'whitespace-nowrap',
+                    ]),
 
                 ToggleColumn::make('is_active')
                     ->label('Status Aktif')
+                    ->visibleFrom('md')
                     ->afterStateUpdated(function (PendaftarDonaturTetap $record, bool $state): void {
                         Notification::make()
                             ->title('Status donatur diperbarui')
@@ -59,14 +72,24 @@ class PendaftarDonaturTetapsTable
                     }),
             ])
             ->defaultSort('created_at', 'desc')
+            ->actionsColumnLabel('Aksi')
             ->recordActions([
                 EditAction::make()
                     ->label('Edit')
                     ->modalHeading('Edit Pendaftar Donatur Tetap')
-                    ->modalWidth('2xl'),
+                    ->modalWidth('2xl')
+                    ->extraAttributes([
+                        'class' => 'pendaftar-action-btn',
+                    ]),
 
                 DeleteAction::make()
-                    ->label('Hapus'),
+                    ->label('Hapus')
+                    ->extraAttributes([
+                        'class' => 'pendaftar-action-btn',
+                    ]),
+            ])
+            ->extraAttributes([
+                'class' => 'max-w-full overflow-x-hidden',
             ]);
     }
 }

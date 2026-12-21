@@ -18,27 +18,35 @@ class HeroSlidersTable
                 TextColumn::make('id')
                     ->label('No.')
                     ->rowIndex()
-                    ->visibleFrom('sm')
+                    ->visibleFrom('md')
                     ->extraAttributes(['class' => 'py-4']),
 
                 ImageColumn::make('image_path')
                     ->label('Foto')
                     ->disk('public')
-                    ->height(75)
-                    ->width(130)
-                    ->extraAttributes(['class' => 'py-3 sm:py-4']),
+                    ->imageHeight(48)
+                    ->imageWidth(84)
+                    ->extraImgAttributes([
+                        'class' => 'w-[76px] h-[44px] sm:w-[130px] sm:h-[75px] object-cover rounded-md max-w-none',
+                    ])
+                    ->extraAttributes([
+                        'class' => 'py-2 sm:py-4 shrink-0',
+                    ]),
 
                 TextColumn::make('sort_order')
                     ->label('Urutan')
                     ->sortable()
                     ->badge()
-                    ->color('info'),
+                    ->color('info')
+                    ->extraAttributes([
+                        'class' => 'whitespace-nowrap',
+                    ]),
 
                 ToggleColumn::make('is_active')
                     ->label('Status')
                     ->onColor('success')
                     ->offColor('danger')
-                    ->visibleFrom('sm')
+                    ->visibleFrom('md')
                     ->extraAttributes(['class' => 'py-4']),
             ])
             ->modifyQueryUsing(fn ($query) => $query
@@ -51,15 +59,24 @@ class HeroSlidersTable
                     ->modal()
                     ->modalHeading('Edit Slider Hero')
                     ->modalSubmitActionLabel('Simpan Perubahan')
-                    ->modalWidth('xl'),
+                    ->modalWidth('xl')
+                    ->extraAttributes([
+                        'class' => 'hero-action-btn',
+                    ]),
 
                 DeleteAction::make()
                     ->label('Hapus')
                     ->modal()
                     ->modalHeading('Hapus Slider Hero')
                     ->modalDescription('Apakah kamu yakin ingin menghapus slider ini?')
-                    ->modalSubmitActionLabel('Ya, Hapus'),
+                    ->modalSubmitActionLabel('Ya, Hapus')
+                    ->extraAttributes([
+                        'class' => 'hero-action-btn',
+                    ]),
             ])
-            ->actionsColumnLabel('Aksi');
+            ->actionsColumnLabel('Aksi')
+            ->extraAttributes([
+                'class' => 'max-w-full overflow-x-hidden',
+            ]);
     }
 }

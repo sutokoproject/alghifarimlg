@@ -47,15 +47,20 @@ class JadwalKajiansTable
             ->columns([
                 TextColumn::make('id')
                     ->label('No.')
-                    ->rowIndex(),
+                    ->rowIndex()
+                    ->visibleFrom('md'),
 
                 TextColumn::make('hari')
                     ->label('Hari')
-                    ->formatStateUsing(fn ($state) => ucfirst($state)),
+                    ->formatStateUsing(fn ($state) => ucfirst($state))
+                    ->extraAttributes([
+                        'class' => 'whitespace-nowrap text-xs sm:text-sm',
+                    ]),
 
                 TextColumn::make('pekan')
                     ->label('Pekan')
                     ->badge()
+                    ->visibleFrom('md')
                     ->state(function ($record): array {
                         $raw = $record->pekan ?? [];
 
@@ -99,6 +104,7 @@ class JadwalKajiansTable
 
                 TextColumn::make('kategori')
                     ->label('Kategori')
+                    ->visibleFrom('md')
                     ->formatStateUsing(fn ($state) => match ($state) {
                         'subuh' => "Ba'da Subuh",
                         'maghrib' => "Ba'da Maghrib",
@@ -108,12 +114,17 @@ class JadwalKajiansTable
                 TextColumn::make('nama_kajian')
                     ->label('Nama Kajian')
                     ->searchable()
+                    ->visibleFrom('md')
                     ->wrap(),
 
                 TextColumn::make('nama_ustadz')
                     ->label('Nama Ustadz')
                     ->searchable()
-                    ->wrap(),
+                    ->wrap()
+                    ->lineClamp(2)
+                    ->extraAttributes([
+                        'class' => 'min-w-[120px] max-w-[180px] md:max-w-none text-xs sm:text-sm',
+                    ]),
             ])
             ->recordActions([
                 EditAction::make()
@@ -121,15 +132,24 @@ class JadwalKajiansTable
                     ->modal()
                     ->modalHeading('Edit Jadwal Kajian')
                     ->modalSubmitActionLabel('Simpan Perubahan')
-                    ->modalWidth('xl'),
+                    ->modalWidth('xl')
+                    ->extraAttributes([
+                        'class' => 'jadwal-action-btn',
+                    ]),
 
                 DeleteAction::make()
                     ->label('Hapus')
                     ->modal()
                     ->modalHeading('Hapus Jadwal Kajian')
                     ->modalDescription('Apakah kamu yakin ingin menghapus jadwal kajian ini?')
-                    ->modalSubmitActionLabel('Ya, Hapus'),
+                    ->modalSubmitActionLabel('Ya, Hapus')
+                    ->extraAttributes([
+                        'class' => 'jadwal-action-btn',
+                    ]),
             ])
-            ->actionsColumnLabel('Aksi');
+            ->actionsColumnLabel('Aksi')
+            ->extraAttributes([
+                'class' => 'max-w-full overflow-x-hidden',
+            ]);
     }
 }

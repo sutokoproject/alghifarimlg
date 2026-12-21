@@ -6,6 +6,7 @@ import { initBannerSliders } from './frontend/bannerKajian';
 import { initKajianFilter } from './frontend/kajianFilter';
 import { initFormDonasi } from './frontend/formDonasi';
 import './frontend/berita';
+import './frontend/detailProgram.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     initHeader();

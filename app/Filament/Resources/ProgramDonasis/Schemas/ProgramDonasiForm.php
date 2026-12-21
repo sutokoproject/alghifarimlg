@@ -22,16 +22,64 @@ class ProgramDonasiForm
 
             Toggle::make('is_active')
                 ->label('Status Program')
-                ->helperText('Hanya 1 program yang boleh aktif. Mengaktifkan ini akan otomatis menonaktifkan program lain.')
+                ->helperText('Hanya 1 program yang boleh aktif dan wajib ada yang aktif. Mengaktifkan ini akan otomatis menonaktifkan program lain.')
                 ->default(true)
                 ->inline(false)
-                ->columnSpanFull(),
+                ->columnSpanFull()
+                ->rules([
+                    fn (?ProgramDonasi $record): \Closure => function (string $attribute, $value, \Closure $fail) use ($record): void {
+                        if (! $value && $record && $record->is_active) {
+                            $hasOtherActive = ProgramDonasi::query()
+                                ->where('is_active', true)
+                                ->where('id', '!=', $record->id)
+                                ->exists();
+
+                            if (! $hasOtherActive) {
+                                $fail('Wajib ada 1 program yang aktif. Aktifkan program lain terlebih dahulu sebelum menonaktifkan program ini.');
+                            }
+                        }
+                    },
+                ]),
 
             TextInput::make('jumlah_kebutuhan')
                 ->label('Total Kebutuhan Program')
-                ->numeric()
                 ->prefix('Rp')
-                ->required(),
+                ->placeholder('10.000.000')
+                ->required()
+                ->inputMode('numeric')
+                ->formatStateUsing(function ($state): string {
+                    if ($state === null || $state === '') {
+                        return '';
+                    }
+
+                    $digits = preg_replace('/\D/', '', (string) $state);
+
+                    return $digits === '' ? '' : number_format((int) $digits, 0, ',', '.');
+                })
+                ->dehydrateStateUsing(function ($state): int {
+                    return (int) preg_replace('/\D/', '', (string) ($state ?? 0));
+                })
+                ->rules([
+                    fn (): \Closure => function (string $attribute, $value, \Closure $fail): void {
+                        $digits = preg_replace('/\D/', '', (string) ($value ?? ''));
+
+                        if ($digits === '' || ! ctype_digit($digits)) {
+                            $fail('Total kebutuhan program harus berupa angka.');
+
+                            return;
+                        }
+
+                        if ((int) $digits < 0) {
+                            $fail('Total kebutuhan program tidak boleh kurang dari 0.');
+                        }
+                    },
+                ])
+                ->extraInputAttributes([
+                    'x-on:input' => <<<'JS'
+                        const digits = $event.target.value.replace(/\D/g, '');
+                        $event.target.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+                    JS,
+                ]),
 
             TextInput::make('saldo_masuk_preview')
                 ->label('Saldo Masuk (Otomatis)')
