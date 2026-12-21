@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\FotoThumbnails\Schemas;
 
+use App\Models\FotoThumbnail;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -44,8 +45,16 @@ class FotoThumbnailForm
                             ->label('Urutan')
                             ->numeric()
                             ->integer()
-                            ->default(0)
-                            ->minValue(0)
+                            ->default(fn (?FotoThumbnail $record): int => $record?->urutan ?? FotoThumbnail::nextUrutan())
+                            ->minValue(1)
+                            ->unique(
+                                table: FotoThumbnail::class,
+                                column: 'urutan',
+                                ignoreRecord: true,
+                            )
+                            ->validationMessages([
+                                'unique' => 'Nomor urutan ini sudah dipakai foto lain.',
+                            ])
                             ->maxWidth('xs')
                             ->required(),
                     ])

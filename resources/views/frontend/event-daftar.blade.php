@@ -143,12 +143,6 @@
 
             {{-- Deskripsi Event --}}
             <article class="mt-6 space-y-4 text-[13px] leading-relaxed text-gray-600">
-                @if ($event->tanggal)
-                    <p class="text-xs font-semibold text-[#225979]">
-                        Tanggal: {{ \Carbon\Carbon::parse($event->tanggal)->translatedFormat('d F Y') }}
-                    </p>
-                @endif
-
                 @if ($event->deskripsi)
                     <div class="mt-3 text-sm leading-[1.65] text-gray-600 [&_h2]:mt-3 [&_h2]:mb-1.5 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-[#225979] [&_h3]:mt-2.5 [&_h3]:mb-1 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-[#225979] [&_li]:mb-1.5 [&_li]:text-sm [&_li]:leading-[1.65] [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2 [&_p]:text-sm [&_p]:leading-[1.65] [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5">
                         {!! $event->deskripsi !!}

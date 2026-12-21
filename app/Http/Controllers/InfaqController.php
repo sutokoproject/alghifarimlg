@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DonasiOnline;
 use App\Models\HeroSlider;
+use App\Models\PengaturanAdmin;
 use App\Models\ProgramDonasi;
 use Illuminate\Http\Request;
 
@@ -64,8 +65,12 @@ class InfaqController extends Controller
                 ->withErrors(['nominal_donasi' => 'Nominal infaq minimal Rp 1.000.']);
         }
 
-        // Prioritaskan program yang sedang aktif saat submit; fallback ke input tersembunyi jika ada
-        $programAktif = ProgramDonasi::query()->where('is_active', true)->first();
+        // Ambil program infaq yang sedang aktif saat submit; fallback ke input tersembunyi jika ada
+        $programAktif = ProgramDonasi::query()
+            ->where('is_active', true)
+            ->latest('id')
+            ->first();
+
         $programId = $programAktif?->id ?? ($validated['program_donasi_id'] ?? null);
 
         $donasi = DonasiOnline::query()->create([
@@ -89,18 +94,19 @@ class InfaqController extends Controller
             : "Saya *{$nama}*";
 
         $pesan = implode("\n", [
-            'Assalamu’alaikum Warahmatullahi Wabarakatuh Admin,',
             '',
-            "{$barisIdentitas} ingin melakukan konfirmasi donasi melalui layanan Donasi Online.",
+            'Bismillah',
+            'Assalamu’alaikum Warahmatullahi Wabarakatuh, Admin.',
+            "{$barisIdentitas} ingin melakukan donasi melalui layanan Donasi Online.",
             '',
             "• Program: {$judulProgram}",
-            "• Nominal: *{$nominalFormatted}*",
-            '• Tampilan Nama: ' . ($request->boolean('sembunyikan_nama') ? 'Hamba Allah' : $nama),
+            "• Dengan nominal: *{$nominalFormatted}*",
             '',
-            'Mohon informasi rekening tujuan serta langkah verifikasi selanjutnya. Jazakumullahu khairan.',
+            'Mohon informasi rekening tujuan serta langkah verifikasi selanjutnya.',
+            'Jazakumullahu khairan',
         ]);
 
-        $waAdmin = preg_replace('/\D/', '', (string) config('services.masjid.whatsapp', env('MASJID_WHATSAPP', '089676524908')));
+        $waAdmin = PengaturanAdmin::nomorWa();
         $waUrl = 'https://wa.me/' . $waAdmin . '?text=' . rawurlencode($pesan);
 
         return back()

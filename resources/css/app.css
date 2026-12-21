@@ -67,3 +67,12 @@ body {
 [data-berita-card]:hover img {
     transform: scale(1.1);
 }
+
+[data-hero-slider] [data-hero-dot] {
+    background-color: #D1D5DB !important;
+    transition: width 100ms ease-out !important;
+}
+
+[data-hero-slider] [data-hero-dot][aria-current="true"] {
+    background-color: #2687BB !important;
+}

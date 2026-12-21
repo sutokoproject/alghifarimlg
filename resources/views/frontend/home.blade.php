@@ -22,7 +22,7 @@
 
                     <div class="min-w-0 pl-3">
                         <h2 class="truncate text-[15px] font-semibold leading-tight text-[#225979]">
-                            Simpan Hartamu Diakhirat
+                            Investasi Akhirat
                         </h2>
 
                         <p class="text-[9px] leading-tight text-gray-500">

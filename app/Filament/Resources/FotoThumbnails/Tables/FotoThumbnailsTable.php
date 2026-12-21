@@ -15,7 +15,7 @@ class FotoThumbnailsTable
     {
         return $table
             ->columns([
-                TextColumn::make('id')
+                TextColumn::make('no')
                     ->label('No.')
                     ->rowIndex()
                     ->extraAttributes(['class' => 'py-4']),
@@ -26,6 +26,12 @@ class FotoThumbnailsTable
                     ->height(75)
                     ->width(130)
                     ->extraAttributes(['class' => 'py-3 sm:py-4']),
+
+                TextColumn::make('urutan')
+                    ->label('Urutan')
+                    ->sortable()
+                    ->alignCenter()
+                    ->extraAttributes(['class' => 'py-4']),
 
                 ToggleColumn::make('is_active')
                     ->label('Status')

@@ -15,7 +15,7 @@ class DonaturTetapResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Program Donasi';
 
-    protected static ?string $navigationLabel = 'Daftar Donatur Tetap';
+    protected static ?string $navigationLabel = 'Donatur Tetap';
 
     protected static ?string $modelLabel = 'Daftar Donatur Tetap';
 

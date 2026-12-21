@@ -1,22 +1,45 @@
 @php
-    $namaHari = [
-        'senin' => 'Senin',
-        'selasa' => 'Selasa',
-        'rabu' => 'Rabu',
-        'kamis' => 'Kamis',
-        'jumat' => 'Jumat',
-        'sabtu' => 'Sabtu',
-        'ahad' => 'Ahad',
-    ];
+        $namaHari = [
+            'senin' => 'Senin',
+            'selasa' => 'Selasa',
+            'rabu' => 'Rabu',
+            'kamis' => 'Kamis',
+            'jumat' => 'Jumat',
+            'sabtu' => 'Sabtu',
+            'ahad' => 'Ahad',
+        ];
 
-    $namaPekan = [
-        'pekan_1' => 'Pekan 1',
-        'pekan_2' => 'Pekan 2',
-        'pekan_3' => 'Pekan 3',
-        'pekan_4' => 'Pekan 4',
-        'pekan_5' => 'Pekan 5',
-        'full' => 'Setiap Pekan',
-    ];
+        $namaPekan = [
+            'pekan_1' => 'Pekan 1',
+            'pekan_2' => 'Pekan 2',
+            'pekan_3' => 'Pekan 3',
+            'pekan_4' => 'Pekan 4',
+            'pekan_5' => 'Pekan 5',
+            'full' => 'Setiap Pekan',
+        ];
+
+        $hariIniKey = match (now()->dayOfWeekIso) {
+            1 => 'senin',
+            2 => 'selasa',
+            3 => 'rabu',
+            4 => 'kamis',
+            5 => 'jumat',
+            6 => 'sabtu',
+            default => 'ahad',
+        };
+        $hariIniLabel = $namaHari[$hariIniKey] ?? 'Hari Ini';
+
+        $pesanKajian = implode("\n", [
+            '',
+            'Bismillah',
+            'Assalamu’alaikum Warahmatullahi Wabarakatuh, Admin.',
+            "Izin bertanya, untuk jadwal kajian hari ini {$hariIniLabel} apakah ada update atau tetap sesuai jadwal?",
+            '',
+            'Jazakumullahu khairan',
+        ]);
+
+        $waAdminKajian = \App\Models\PengaturanAdmin::nomorWa();
+        $waKajianUrl = 'https://wa.me/' . $waAdminKajian . '?text=' . rawurlencode($pesanKajian);
 @endphp
 
 <div class="min-h-screen bg-white pb-24">
@@ -39,7 +62,7 @@
             <button
                 id="filter-toggle"
                 type="button"
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-400 bg-gray-100 text-gray-500 transition hover:bg-gray-200"
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gray-400 bg-gray-100 text-gray-500 transition hover:bg-gray-200"
                 aria-label="Filter jadwal"
             >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -124,7 +147,7 @@
                             </h3>
 
                             <p class="mt-0.5 text-[12px] font-medium text-gray-600">
-                                Ustadz {{ $jadwal->nama_ustadz }}
+                                {{ $jadwal->nama_ustadz }}
                             </p>
                         </article>
                     @endforeach
@@ -147,7 +170,9 @@
     <div class="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 px-[18px] py-3 backdrop-blur-md">
         <div class="mx-auto flex w-full max-w-[394px] gap-2">
             <a
-                href="#daftar-kajian"
+                href="{{ $waKajianUrl }}"
+                target="_blank"
+                rel="noopener noreferrer"
                 class="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border-1 border-gray-400 px-3 text-[11px] font-semibold text-gray-500 transition hover:bg-gray-100 sm:gap-2 sm:px-4 sm:text-[13px]"
             >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-[#25D366] sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

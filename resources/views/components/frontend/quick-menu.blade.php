@@ -10,7 +10,7 @@
         </a>
 
         {{-- Buka Puasa --}}
-        <a href="{{ route('infaq.sekarang') }}"class="flex min-w-0 flex-col items-center text-center transition-all duration-200 ease-out hover:scale-105 active:scale-95">
+        <a href="{{ route('infaq.sekarang') }}" class="flex min-w-0 flex-col items-center text-center transition-all duration-200 ease-out hover:scale-105 active:scale-95">
             <div class="flex h-[60px] w-[60px] max-w-full items-center justify-center rounded-[14px] bg-[#225979] transition-colors duration-200 active:bg-[#2687BB]">
                 <img src="{{ asset('images/makan.svg') }}" alt="Buka Puasa" class="h-[30px] w-[30px] object-contain">
             </div>

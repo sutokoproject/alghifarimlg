@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\JadwalKajian;
-use App\Models\FotoThumbnail;
+use App\Models\HeroSlider;
 use Illuminate\View\View;
 
 class KajianRutinController extends Controller
@@ -31,14 +31,14 @@ class KajianRutinController extends Controller
             ->get()
             ->groupBy('hari');
 
-        $fotoThumbnails = FotoThumbnail::query()
+        $sliders = HeroSlider::query()
             ->where('is_active', true)
-            ->orderBy('urutan')
+            ->orderBy('sort_order', 'asc')
             ->get();
 
         return view('frontend.kajian-rutin', compact(
             'jadwalKajians',
-            'fotoThumbnails'
+            'sliders'
         ));
     }
 }

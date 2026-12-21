@@ -36,21 +36,21 @@
             <nav class="flex flex-col gap-1">
 
                 <a
-                    href="#donasi"
+                    href="{{ route('infaq.sekarang') }}"
                     class="flex items-center justify-between rounded-full bg-[#f4f1e3] px-5 py-2.5 font-semibold text-[#225979] transition hover:bg-white"
                 >
                     <span>Donasi</span>
                 </a>
 
                 <a
-                    href="#jadwal-kajian"
+                    href="{{ route('kajian-rutin') }}"
                     class="rounded-xl px-5 py-2.5 font-medium text-white transition hover:bg-white/15"
                 >
                     Jadwal Kajian
                 </a>
 
                 <a
-                    href="#berita"
+                    href="{{ route('berita.index') }}"
                     class="rounded-xl px-5 py-2.5 font-medium text-white transition hover:bg-white/15"
                 >
                     Berita

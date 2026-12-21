@@ -26,7 +26,7 @@
                 @foreach ($sliders as $index => $slider)
                     <button
                         type="button"
-                        class="h-1.5 rounded-full transition-all duration-300 {{ $index === 0 ? 'w-5 bg-[#2687BB]' : 'w-1.5 bg-gray-300' }}"
+                        class="hero-slider-dot h-1.5 rounded-full {{ $index === 0 ? 'w-5' : 'w-1.5' }}"
                         data-hero-dot="{{ $index }}"
                         aria-label="Tampilkan slide {{ $index + 1 }}"
                         aria-current="{{ $index === 0 ? 'true' : 'false' }}"

@@ -1,7 +1,11 @@
+
 export function initHeroSliders() {
     document.querySelectorAll('[data-hero-slider]').forEach((slider) => {
-        const slides = slider.querySelectorAll('[data-hero-slide]');
-        const dots = slider.querySelectorAll('[data-hero-dot]');
+        if (slider.dataset.heroInit === '1') return;
+        slider.dataset.heroInit = '1';
+
+        const slides = Array.from(slider.querySelectorAll('[data-hero-slide]'));
+        const dots = Array.from(slider.querySelectorAll('[data-hero-dot]'));
 
         if (slides.length <= 1) return;
 
@@ -9,10 +13,11 @@ export function initHeroSliders() {
         let interval = null;
 
         const showSlide = (index) => {
-            currentIndex = index;
+            currentIndex = (index + slides.length) % slides.length;
 
             slides.forEach((slide, i) => {
-                const active = i === index;
+                const active = i === currentIndex;
+
                 slide.classList.toggle('opacity-100', active);
                 slide.classList.toggle('opacity-0', !active);
                 slide.classList.toggle('pointer-events-none', !active);
@@ -20,17 +25,17 @@ export function initHeroSliders() {
             });
 
             dots.forEach((dot, i) => {
-                const active = i === index;
+                const active = i === currentIndex;
+
                 dot.classList.toggle('w-5', active);
                 dot.classList.toggle('w-1.5', !active);
-                dot.classList.toggle('bg-[#2687BB]', active);
-                dot.classList.toggle('bg-gray-300', !active);
+
                 dot.setAttribute('aria-current', String(active));
             });
         };
 
         const stopAutoplay = () => {
-            if (interval) {
+            if (interval !== null) {
                 clearInterval(interval);
                 interval = null;
             }
@@ -38,8 +43,9 @@ export function initHeroSliders() {
 
         const startAutoplay = () => {
             stopAutoplay();
+
             interval = setInterval(() => {
-                showSlide((currentIndex + 1) % slides.length);
+                showSlide(currentIndex + 1);
             }, 5000);
         };
 
@@ -58,6 +64,7 @@ export function initHeroSliders() {
             }
         });
 
+        showSlide(0);
         startAutoplay();
     });
 }

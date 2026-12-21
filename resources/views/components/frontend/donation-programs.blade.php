@@ -22,10 +22,21 @@
 
             <div class="relative min-h-[215px] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-[#13384E] via-[#225979] to-[#2687BB] shadow-md sm:min-h-[235px]">
                 {{-- Ornamen gradasi & shape --}}
-                <div class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#F5F4D6]/15 blur-xl"></div>
-                <div class="pointer-events-none absolute -bottom-14 -left-10 h-44 w-44 rounded-full bg-cyan-300/15 blur-2xl"></div>
-                <div class="pointer-events-none absolute right-6 top-1/2 h-24 w-24 -translate-y-1/2 rotate-12 rounded-3xl border border-white/15 bg-white/5"></div>
-                <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(245,244,214,0.16),transparent_55%)]"></div>
+                <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
+                    <div class="absolute inset-0 bg-gradient-to-b from-[#2687BB] via-[#225979] to-[#122e40]"></div>
+                    <svg class="h-full w-full opacity-50" viewBox="0 0 600 320" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="blueRibbon04" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#F5F4D6" stop-opacity="0.12" />
+                                <stop offset="65%" stop-color="#e0f2fe" stop-opacity="0.45" />
+                                <stop offset="100%" stop-color="#F5F4D6" stop-opacity="0.3" />
+                            </linearGradient>
+                        </defs>
+                        @for ($i = 0; $i < 12; $i++)
+                            <path d="M -20 340 C {{ 90 + $i * 16 }} 140, {{ 270 + $i * 12 }} 95, 630 {{ 20 + $i * 18 }}" stroke="url(#blueRibbon04)" stroke-width="0.9" />
+                        @endfor
+                    </svg>
+                </div>
 
                 <div class="relative z-10 flex min-h-[215px] flex-col justify-between gap-3 p-4 text-white sm:min-h-[235px]">
                     <div>

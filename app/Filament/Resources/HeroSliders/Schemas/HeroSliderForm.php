@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\HeroSliders\Schemas;
 
+use App\Models\HeroSlider;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -37,7 +38,35 @@ class HeroSliderForm
                         TextInput::make('sort_order')
                             ->label('Urutan')
                             ->numeric()
-                            ->default(0)
+                            ->integer()
+                            ->minValue(1)
+                            ->default(function (): int {
+                                $usedOrders = HeroSlider::query()
+                                    ->orderBy('sort_order')
+                                    ->pluck('sort_order')
+                                    ->map(fn ($order) => (int) $order)
+                                    ->all();
+
+                                $nextOrder = 1;
+
+                                foreach ($usedOrders as $order) {
+                                    if ($order === $nextOrder) {
+                                        $nextOrder++;
+                                        continue;
+                                    }
+
+                                    if ($order > $nextOrder) {
+                                        break;
+                                    }
+                                }
+
+                                return $nextOrder;
+                            })
+                            ->unique(ignoreRecord: true)
+                            ->validationMessages([
+                                'unique' => 'Nomor urutan ini sudah digunakan. Silakan gunakan nomor lain.',
+                                'min' => 'Urutan minimal adalah 1.',
+                            ])
                             ->maxWidth('xs')
                             ->required(),
                     ])

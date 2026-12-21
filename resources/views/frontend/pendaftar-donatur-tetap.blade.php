@@ -4,6 +4,9 @@
     @php
         $programs = $donaturTetapPrograms ?? ($programs ?? collect());
         $aktif = $programAktif ?? $programs->first();
+        $oldNominal = old('nominal_komitmen', '');
+        $hasOldNominal = filled($oldNominal);
+        $waUrl = session('wa_url');
 
         $richClasses = 'mt-3 text-sm leading-[1.65] text-gray-600 [&_h2]:mt-3 [&_h2]:mb-1.5 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-[#225979] [&_h3]:mt-2.5 [&_h3]:mb-1 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-[#225979] [&_li]:mb-1.5 [&_li]:text-sm [&_li]:leading-[1.65] [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2 [&_p]:text-sm [&_p]:leading-[1.65] [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5';
 
@@ -73,13 +76,7 @@
                 </section>
             @endif
 
-            {{-- Notifikasi Sukses / Error --}}
-            @if (session('success'))
-                <div class="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-700">
-                    {{ session('success') }}
-                </div>
-            @endif
-
+            {{-- Notifikasi Error --}}
             @if ($errors->any())
                 <div class="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
                     <ul class="list-disc space-y-0.5 pl-4">
@@ -93,17 +90,40 @@
             {{-- 3. Formulir Pendaftaran Donatur Tetap --}}
             <section
                 id="form-donatur-tetap"
+                data-pendaftar-donatur-tetap-form
+                @if ($waUrl) data-wa-url="{{ $waUrl }}" @endif
                 class="mt-5 rounded-2xl bg-[#e5e5e5] p-[18px]"
             >
                 <h2 class="text-sm font-bold text-[#225979]">
                     Formulir Pendaftaran Donatur Tetap
                 </h2>
 
-                    <form
-                        action="{{ route('pendaftar-donatur-tetap.store') }}"
-                        method="POST"
-                        data-pendaftar-donatur-tetap-form
-                    >
+                @if ($waUrl)
+                    <div class="mt-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-800">
+                        <p class="font-semibold">
+                            {{ session('success') ?? 'Pendaftaran donatur tetap tersimpan sebagai Draft.' }}
+                        </p>
+                        <a
+                            href="{{ $waUrl }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="mt-2 inline-flex items-center justify-center rounded-full bg-[#225979] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2687BB]"
+                        >
+                            Buka WhatsApp Konfirmasi
+                        </a>
+                    </div>
+                @elseif (session('success'))
+                    <div class="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-700">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                <form
+                    action="{{ route('pendaftar-donatur-tetap.store') }}"
+                    method="POST"
+                    novalidate
+                    data-pendaftar-submit-form
+                >
                     @csrf
 
                     @if ($aktif)
@@ -113,7 +133,7 @@
                     <div class="mt-4 space-y-4">
                         <div>
                             <label for="dt_nama_lengkap" class="mb-2 block text-sm text-gray-700">
-                                Nama Lengkap
+                                Nama Lengkap <span class="text-[#2687BB]">*</span>
                             </label>
                             <input
                                 id="dt_nama_lengkap"
@@ -122,22 +142,28 @@
                                 value="{{ old('nama_lengkap') }}"
                                 placeholder="Fulan..."
                                 required
-                                class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35"
+                                data-pendaftar-input
+                                data-required-nama
+                                class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)]"
                             >
                         </div>
 
                         <div>
                             <label for="dt_no_hp" class="mb-2 block text-sm text-gray-700">
-                                Nomor Handphone (WhatsApp)
+                                Nomor Handphone (WhatsApp) <span class="text-[#2687BB]">*</span>
                             </label>
                             <input
                                 id="dt_no_hp"
                                 name="no_hp"
                                 type="tel"
+                                inputmode="numeric"
+                                pattern="[0-9]*"
                                 value="{{ old('no_hp') }}"
                                 placeholder="08xxxxxx..."
                                 required
-                                class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35"
+                                data-pendaftar-input
+                                data-required-hp
+                                class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)]"
                             >
                         </div>
 
@@ -151,53 +177,57 @@
                                 type="text"
                                 value="{{ old('alamat') }}"
                                 placeholder="Griya Shanta..."
-                                class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35"
+                                data-pendaftar-input
+                                class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)]"
                             >
                         </div>
+                    </div>
 
-                        <div>
-                            <label for="dt_nominal_komitmen" class="mb-2 block text-sm text-gray-700">
-                                Komitmen Donasi Bulanan
-                            </label>
+<div class="mt-6">
+    <p class="mb-3 text-sm text-gray-700">
+        Pilih Komitmen Donasi Bulanan <span class="text-[#2687BB]">*</span>
+    </p>
 
-                            <div class="mb-2 flex gap-1.5 overflow-x-auto pb-1">
-                                @foreach ([50000, 100000, 250000, 500000] as $nominal)
-                                    <button
-                                        type="button"
-                                        data-dt-preset="{{ $nominal }}"
-                                        class="inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-gray-400 px-3.5 text-xs font-medium text-gray-700 transition hover:border-[#2687BB]"
-                                    >
-                                        Rp {{ number_format($nominal, 0, ',', '.') }}
-                                    </button>
-                                @endforeach
-                            </div>
+    <div class="flex gap-1.5 overflow-x-auto pb-2">
+        @foreach ([50000, 100000, 250000, 500000] as $nominal)
+            <button
+                type="button"
+                data-nominal-preset="{{ $nominal }}"
+                aria-pressed="false"
+                class="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-gray-400 px-4 text-sm font-medium leading-none tabular-nums text-gray-700 transition-colors duration-150 hover:border-[#2687BB]"
+            >
+                Rp. {{ number_format($nominal, 0, ',', '.') }}
+            </button>
+        @endforeach
+    </div>
 
-                            <input
-                                id="dt_nominal_komitmen"
-                                name="nominal_komitmen"
-                                type="text"
-                                inputmode="numeric"
-                                value="{{ old('nominal_komitmen') }}"
-                                placeholder="Nominal Lain, Misal 1.000.000"
-                                required
-                                data-dt-nominal-input
-                                class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-center text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35"
-                            >
-                        </div>
+    <input
+        id="dt_nominal_komitmen"
+        type="text"
+        name="nominal_komitmen"
+        inputmode="numeric"
+        value="{{ $oldNominal }}"
+        placeholder="Nominal Lain, Misal 1.000.000"
+        required
+        data-pendaftar-input
+        data-nominal-custom
+        class="mt-2 h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-center outline-none transition-all duration-200 placeholder:text-xs placeholder:font-normal placeholder:tracking-normal placeholder:text-gray-500 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)] {{ $hasOldNominal ? 'text-lg font-bold tracking-wide text-[#225979] tabular-nums' : 'text-xs' }}"
+    >
+</div>
 
-                        <div>
-                            <label for="dt_catatan" class="mb-2 block text-sm text-gray-700">
-                                Catatan (Opsional)
-                            </label>
-                            <input
-                                id="dt_catatan"
-                                name="catatan"
-                                type="text"
-                                value="{{ old('catatan') }}"
-                                placeholder="Misal: transfer tiap tanggal 5..."
-                                class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35"
-                            >
-                        </div>
+                    <div class="mt-4">
+                        <label for="dt_catatan" class="mb-2 block text-sm text-gray-700">
+                            Catatan (Opsional)
+                        </label>
+                        <input
+                            id="dt_catatan"
+                            name="catatan"
+                            type="text"
+                            value="{{ old('catatan') }}"
+                            placeholder="Misal: transfer tiap tanggal 5..."
+                            data-pendaftar-input
+                            class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)]"
+                        >
                     </div>
 
                     <div class="mt-5">
@@ -214,58 +244,6 @@
         </main>
     </div>
 
-    @if (session('wa_url'))
-        <script>
-            document.addEventListener('DOMContentLoaded', () => {
-                const waUrl = @json(session('wa_url'));
-                if (waUrl) {
-                    window.open(waUrl, '_blank', 'noopener,noreferrer');
-                }
-            });
-        </script>
-    @endif
+@vite('resources/js/frontend/pendaftar-donatur-tetap.js')
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const form = document.querySelector('[data-donatur-tetap-form]');
-            if (!form) return;
-
-            const input = form.querySelector('[data-dt-nominal-input]');
-            const presets = Array.from(form.querySelectorAll('[data-dt-preset]'));
-            if (!input) return;
-
-            const formatId = (digits) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-
-            const syncPresets = (digits) => {
-                presets.forEach((btn) => {
-                    const active = digits !== '' && btn.dataset.dtPreset === digits;
-                    btn.classList.toggle('border-[#225979]', active);
-                    btn.classList.toggle('bg-[#225979]', active);
-                    btn.classList.toggle('text-white', active);
-                    btn.classList.toggle('font-semibold', active);
-                    btn.classList.toggle('border-gray-400', !active);
-                    btn.classList.toggle('text-gray-700', !active);
-                });
-            };
-
-            const applyDigits = (digits) => {
-                input.value = digits ? formatId(digits) : '';
-                syncPresets(digits);
-            };
-
-            presets.forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const val = btn.dataset.dtPreset || '';
-                    const current = input.value.replace(/\D/g, '');
-                    applyDigits(current === val ? '' : val);
-                });
-            });
-
-            input.addEventListener('input', () => {
-                applyDigits(input.value.replace(/\D/g, ''));
-            });
-
-            applyDigits(input.value.replace(/\D/g, ''));
-        });
-    </script>
 @endsection

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\DonaturTetapProgram;
 use App\Models\HeroSlider;
 use App\Models\PendaftarDonaturTetap;
+use App\Models\PengaturanAdmin;
+use App\Models\ProgramDonasi;
 use Illuminate\Http\Request;
 
 class PendaftarDonaturTetapController extends Controller
@@ -55,11 +57,8 @@ class PendaftarDonaturTetapController extends Controller
                 ->withErrors(['nominal_komitmen' => 'Nominal komitmen minimal Rp 1.000.']);
         }
 
-        $programAktif = DonaturTetapProgram::query()
-            ->when(
-                filled($validated['donatur_tetap_program_id'] ?? null),
-                fn ($q) => $q->whereKey((int) $validated['donatur_tetap_program_id'])
-            )
+        $programInfaqAktif = ProgramDonasi::query()
+            ->where('is_active', true)
             ->latest('id')
             ->first();
 
@@ -67,7 +66,7 @@ class PendaftarDonaturTetapController extends Controller
         $alamat = filled($validated['alamat'] ?? null) ? trim($validated['alamat']) : null;
         $catatan = filled($validated['catatan'] ?? null) ? trim($validated['catatan']) : null;
         $nominalFormatted = 'Rp ' . number_format($nominalAngka, 0, ',', '.');
-        $judulProgram = $programAktif?->judul ?? 'Program Donatur Tetap Masjid';
+        $judulProgram = $programInfaqAktif?->judul ?? 'Program Donasi Masjid';
 
         PendaftarDonaturTetap::query()->create([
             'nama' => $nama,
@@ -84,12 +83,13 @@ class PendaftarDonaturTetapController extends Controller
             : "Saya *{$nama}*";
 
         $barisPesan = [
-            'Assalamu’alaikum Warahmatullahi Wabarakatuh Admin,',
             '',
-            "{$barisIdentitas} ingin mendaftar sebagai Donatur Tetap.",
+            'Bismillah',
+            'Assalamu’alaikum Warahmatullahi Wabarakatuh Admin,',
+            "{$barisIdentitas} ingin mendaftar sebagai *DONATUR TETAP* melalui layanan Donasi Online.",
             '',
             "• Program: {$judulProgram}",
-            "• Komitmen Bulanan: *{$nominalFormatted}*",
+            "• Dengan komitmen: *{$nominalFormatted}* setiap bulan, Insya Allah",
         ];
 
         if ($catatan) {
@@ -97,15 +97,12 @@ class PendaftarDonaturTetapController extends Controller
         }
 
         $barisPesan[] = '';
-        $barisPesan[] = 'Mohon informasi konfirmasi pendaftaran serta mekanisme penyaluran rutinnya. Jazakumullahu khairan.';
+        $barisPesan[] = 'Mohon informasi rekening tujuan serta langkah verifikasi selanjutnya.';
+        $barisPesan[] = 'Jazakumullahu khairan';
 
         $pesan = implode("\n", $barisPesan);
 
-        $waAdmin = preg_replace(
-            '/\D/',
-            '',
-            (string) config('services.masjid.whatsapp', env('MASJID_WHATSAPP', '089676524908'))
-        );
+        $waAdmin = PengaturanAdmin::nomorWa();
         $waUrl = 'https://wa.me/' . $waAdmin . '?text=' . rawurlencode($pesan);
 
         return back()

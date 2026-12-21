@@ -28,6 +28,12 @@ class HeroSlidersTable
                     ->width(130)
                     ->extraAttributes(['class' => 'py-3 sm:py-4']),
 
+                TextColumn::make('sort_order')
+                    ->label('Urutan')
+                    ->sortable()
+                    ->badge()
+                    ->color('info'),
+
                 ToggleColumn::make('is_active')
                     ->label('Status')
                     ->onColor('success')
@@ -35,7 +41,10 @@ class HeroSlidersTable
                     ->visibleFrom('sm')
                     ->extraAttributes(['class' => 'py-4']),
             ])
-            ->defaultSort('sort_order', 'asc')
+            ->modifyQueryUsing(fn ($query) => $query
+                ->orderBy('sort_order', 'asc')
+                ->orderBy('id', 'asc')
+            )
             ->recordActions([
                 EditAction::make()
                     ->label('Edit')
