@@ -8,9 +8,9 @@
 
             <a href="{{ route('home') }}" class="flex items-center">
                 <img
-                    src="{{ asset('images/logo-alghifari.png') }}"
+                    src="{{ asset('images/logo-alghifari-putih.svg') }}"
                     alt="Masjid Al-Ghifari"
-                    class="h-10 w-auto object-contain"
+                    class="h-11 w-auto object-contain"
                 >
             </a>
 

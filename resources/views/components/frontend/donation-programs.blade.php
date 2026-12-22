@@ -176,7 +176,7 @@
                         </a>
 
                         <a
-                            href="{{ route('pendaftar-donatur-tetap.index') }}"
+                            href="{{ route('donatur-tetap.index') }}"
                             class="flex min-w-0 items-center justify-center gap-1.5 truncate rounded-full bg-[#225979] px-2 py-2.5 text-[10px] font-semibold text-[#F5F4D6] transition-colors duration-200 hover:border-[#2687BB] hover:bg-[#2687BB] active:bg-[#225979] sm:text-[12px]"
                         >
                             Daftar Donatur Tetap

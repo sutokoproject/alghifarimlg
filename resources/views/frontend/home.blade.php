@@ -31,7 +31,7 @@
                     </div>
 
                     <a
-                        href="{{ route('infaq.sekarang') }}"
+                        href="{{ route('donasi.index') }}"
                         class="flex shrink-0 items-center gap-1 rounded-full bg-[#225979] px-5 py-2.5 text-sm font-semibold text-[#F5F4D6] transition-colors duration-200 hover:bg-[#2687BB] active:bg-[#2687BB]"
                     >
                         <img

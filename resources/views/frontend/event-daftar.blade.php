@@ -33,6 +33,7 @@
             <section
                 id="pendaftaran-event"
                 data-event-donation-form
+                @if (session('wa_url')) data-wa-url="{{ session('wa_url') }}" @endif
                 class="rounded-2xl bg-[#e5e5e5] p-[18px]"
             >
                 <h2 class="text-sm font-bold text-[#225979]">
@@ -42,13 +43,15 @@
                 <form
                     action="{{ route('event.daftar.store', $event) }}"
                     method="POST"
+                    novalidate
+                    data-event-register-form
                 >
                     @csrf
 
                     <div class="mt-4 space-y-4">
                         <div>
                             <label for="nama_lengkap" class="mb-2 block text-sm text-gray-700">
-                                Nama Lengkap
+                                Nama Lengkap <span class="text-[#2687BB]">*</span>
                             </label>
                             <input
                                 id="nama_lengkap"
@@ -57,21 +60,24 @@
                                 value="{{ old('nama_lengkap') }}"
                                 placeholder="Fulan..."
                                 required
+                                data-required-field
                                 class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)]"
                             >
                         </div>
 
                         <div>
                             <label for="no_hp" class="mb-2 block text-sm text-gray-700">
-                                Nomor handphone (WhatsApp)
+                                Nomor handphone (WhatsApp) <span class="text-[#2687BB]">*</span>
                             </label>
                             <input
                                 id="no_hp"
                                 name="no_hp"
                                 type="tel"
+                                inputmode="numeric"
                                 value="{{ old('no_hp') }}"
                                 placeholder="08xxxxxx..."
                                 required
+                                data-required-field
                                 class="h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-xs outline-none transition-all duration-200 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)]"
                             >
                         </div>
@@ -153,59 +159,5 @@
         </main>
     </div>
 
-<script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const formSection = document.querySelector('[data-event-donation-form]');
-            if (!formSection) return;
-
-            const presets = Array.from(formSection.querySelectorAll('[data-nominal-preset]'));
-            const customInput = formSection.querySelector('[data-nominal-custom]');
-            if (!customInput) return;
-
-            const activeClasses = ['border-[#225979]', 'bg-[#225979]', 'font-semibold', 'text-white'];
-            const inactiveClasses = ['border-gray-400', 'text-gray-700', 'hover:border-[#2687BB]'];
-            const numberTextClasses = ['text-base', 'font-bold', 'tracking-wide', 'text-[#225979]'];
-            const placeholderTextClasses = ['text-xs', 'font-normal', 'tracking-normal', 'text-gray-700'];
-
-            const formatRupiah = (digits) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-
-            const syncInputScale = (hasValue) => {
-                numberTextClasses.forEach((cls) => customInput.classList.toggle(cls, hasValue));
-                placeholderTextClasses.forEach((cls) => customInput.classList.toggle(cls, !hasValue));
-            };
-
-            const syncPresetState = (activeValue) => {
-                presets.forEach((btn) => {
-                    const isMatch = activeValue !== '' && btn.dataset.nominalPreset === activeValue;
-                    btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
-                    activeClasses.forEach((cls) => btn.classList.toggle(cls, isMatch));
-                    inactiveClasses.forEach((cls) => btn.classList.toggle(cls, !isMatch));
-                });
-            };
-
-            const applyValue = (digits) => {
-                const formatted = digits ? formatRupiah(digits) : '';
-                customInput.value = formatted;
-                syncInputScale(Boolean(formatted));
-                syncPresetState(digits);
-            };
-
-            presets.forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const rawValue = btn.dataset.nominalPreset || '';
-                    const isAlreadyActive = btn.getAttribute('aria-pressed') === 'true';
-
-                    applyValue(isAlreadyActive ? '' : rawValue);
-                });
-            });
-
-            customInput.addEventListener('input', () => {
-                const digits = customInput.value.replace(/\D/g, '');
-                applyValue(digits);
-            });
-
-            const initialDigits = customInput.value.replace(/\D/g, '');
-            applyValue(initialDigits);
-        });
-    </script>
+    @vite('resources/js/frontend/form-daftar-event.js')
 @endsection

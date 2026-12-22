@@ -48,7 +48,7 @@
                             </button>
                         @else
                             <a
-                                href="{{ route('event.daftar', $event) }}"
+                                href="{{ route('event.daftar', $event->slug ?: $event->id) }}"
                                 data-event-judul="{{ $event->judul }}"
                                 class="flex h-12 w-full items-center justify-center rounded-full bg-[#F5F4D6] px-5 text-[14px] font-semibold text-[#225979] shadow-sm transition hover:bg-[#225979] hover:text-[#F5F4D6] active:scale-[0.99]"
                             >

@@ -183,37 +183,37 @@
                         </div>
                     </div>
 
-<div class="mt-6">
-    <p class="mb-3 text-sm text-gray-700">
-        Pilih Komitmen Donasi Bulanan <span class="text-[#2687BB]">*</span>
-    </p>
+                    <div class="mt-6">
+                        <p class="mb-3 text-sm text-gray-700">
+                            Pilih Komitmen Donasi Bulanan <span class="text-[#2687BB]">*</span>
+                        </p>
 
-    <div class="flex gap-1.5 overflow-x-auto pb-2">
-        @foreach ([50000, 100000, 250000, 500000] as $nominal)
-            <button
-                type="button"
-                data-nominal-preset="{{ $nominal }}"
-                aria-pressed="false"
-                class="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-gray-400 px-4 text-sm font-medium leading-none tabular-nums text-gray-700 transition-colors duration-150 hover:border-[#2687BB]"
-            >
-                Rp. {{ number_format($nominal, 0, ',', '.') }}
-            </button>
-        @endforeach
-    </div>
+                        <div class="flex gap-1.5 overflow-x-auto pb-2">
+                            @foreach ([50000, 100000, 250000, 500000] as $nominal)
+                                <button
+                                    type="button"
+                                    data-nominal-preset="{{ $nominal }}"
+                                    aria-pressed="false"
+                                    class="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-gray-400 px-4 text-sm font-medium leading-none tabular-nums text-gray-700 transition-colors duration-150 hover:border-[#2687BB]"
+                                >
+                                    Rp. {{ number_format($nominal, 0, ',', '.') }}
+                                </button>
+                            @endforeach
+                        </div>
 
-    <input
-        id="dt_nominal_komitmen"
-        type="text"
-        name="nominal_komitmen"
-        inputmode="numeric"
-        value="{{ $oldNominal }}"
-        placeholder="Nominal Lain, Misal 1.000.000"
-        required
-        data-pendaftar-input
-        data-nominal-custom
-        class="mt-2 h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-center outline-none transition-all duration-200 placeholder:text-xs placeholder:font-normal placeholder:tracking-normal placeholder:text-gray-500 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)] {{ $hasOldNominal ? 'text-lg font-bold tracking-wide text-[#225979] tabular-nums' : 'text-xs' }}"
-    >
-</div>
+                        <input
+                            id="dt_nominal_komitmen"
+                            type="text"
+                            name="nominal_komitmen"
+                            inputmode="numeric"
+                            value="{{ $oldNominal }}"
+                            placeholder="Nominal Lain, Misal 1.000.000"
+                            required
+                            data-pendaftar-input
+                            data-nominal-custom
+                            class="mt-2 h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-center outline-none transition-all duration-200 placeholder:text-xs placeholder:font-normal placeholder:tracking-normal placeholder:text-gray-500 focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)] {{ $hasOldNominal ? 'text-lg font-bold tracking-wide text-[#225979] tabular-nums' : 'text-xs' }}"
+                        >
+                    </div>
 
                     <div class="mt-4">
                         <label for="dt_catatan" class="mb-2 block text-sm text-gray-700">
