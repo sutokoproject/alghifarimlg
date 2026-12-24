@@ -52,10 +52,10 @@
                     <span class="inline-flex rounded-full bg-[#225979] px-3 py-1 text-[10px] font-medium text-white">
                         Kajian {{ ucfirst($jadwalKajianMendatang->kategori) }}
                         -
-                        {{ $tanggalKajian->dayOfWeekIso === 7
-                            ? 'Ahad'
-                            : $tanggalKajian->translatedFormat('l') }},
-                        {{ $tanggalKajian->translatedFormat('d F Y') }}
+                            {{ $tanggalKajian->locale('id')->dayOfWeekIso === 7
+                                ? 'Ahad'
+                                : $tanggalKajian->locale('id')->translatedFormat('l') }},
+                            {{ $tanggalKajian->locale('id')->translatedFormat('d F Y') }}
                     </span>
 
                     <h3

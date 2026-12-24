@@ -58,7 +58,7 @@
                         </h3>
 
                         <p class="mt-1 text-[10px] text-gray-400">
-                            {{ $berita->tanggal?->translatedFormat('l, j F Y') }}
+                            {{ $berita->tanggal?->locale('id')->translatedFormat('l, j F Y') }}
                         </p>
                     </div>
 
