@@ -101,10 +101,13 @@ class HomeController extends Controller
             ->orderBy('urutan')
             ->get();
 
+        $fotoThumbnails = FotoThumbnail::query()
+            ->where('is_active', true)
+            ->orderBy('urutan')
+            ->get();
+
         $fotoKajian = $fotoThumbnails->isNotEmpty()
-            ? $fotoThumbnails[
-                crc32(now()->toDateString()) % $fotoThumbnails->count()
-            ]->image_path
+            ? $fotoThumbnails->random()->image_path
             : null;
 
         $beritas = Berita::query()
