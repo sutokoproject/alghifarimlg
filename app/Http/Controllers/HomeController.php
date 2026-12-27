@@ -35,7 +35,9 @@ class HomeController extends Controller
             ->take(10)
             ->get();
    
+
         $jadwalKajians = JadwalKajian::query()->get();
+
         $hariIndonesia = [
             1 => 'senin',
             2 => 'selasa',
@@ -46,28 +48,33 @@ class HomeController extends Controller
             7 => 'ahad',
         ];
 
-        $waktuSekarang = now();
+        $waktuSekarang = now('Asia/Jakarta');
 
-        $mulaiBesok = $waktuSekarang->hour >= 19 || $waktuSekarang->hour < 6;
+        $jamSekarang = (int) $waktuSekarang->format('H');
+        $menitSekarang = (int) $waktuSekarang->format('i');
 
-        $tanggalMulai = $mulaiBesok
+        $mulaiPeriodeSubuh = $jamSekarang > 19
+            || ($jamSekarang === 19 && $menitSekarang >= 30)
+            || $jamSekarang < 6;
+
+        $tanggalMulai = $mulaiPeriodeSubuh
             ? $waktuSekarang->copy()->addDay()->startOfDay()
             : $waktuSekarang->copy()->startOfDay();
+
+        $kategoriPrioritas = $mulaiPeriodeSubuh
+            ? ['subuh', 'maghrib']
+            : ['maghrib', 'subuh'];
 
         $jadwalKajianMendatang = null;
         $tanggalKajian = null;
 
-        for ($i = 0; $i < 36; $i++) {
+        for ($i = 0; $i < 60; $i++) {
             $tanggal = $tanggalMulai->copy()->addDays($i);
 
-            $kategoriDicari = ($i === 0 && ! $mulaiBesok)
-                ? ['maghrib']
-                : ['subuh', 'maghrib'];
+            $hari = $hariIndonesia[$tanggal->dayOfWeekIso];
+            $pekan = 'pekan_' . (int) ceil($tanggal->day / 7);
 
-            foreach ($kategoriDicari as $kategori) {
-                $hari = $hariIndonesia[$tanggal->dayOfWeekIso];
-                $pekan = 'pekan_' . (int) ceil($tanggal->day / 7);
-
+            foreach ($kategoriPrioritas as $kategori) {
                 $jadwal = $jadwalKajians->first(function ($item) use ($hari, $kategori, $pekan) {
                     $pekanTerpilih = $item->pekan ?? [];
 

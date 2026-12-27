@@ -1,8 +1,41 @@
-document.addEventListener('DOMContentLoaded', () => {
+
+const initEventDonationForm = () => {
     const formSection = document.querySelector('[data-event-donation-form]');
     if (!formSection) return;
 
+    const donationToggle = formSection.querySelector('[data-donation-toggle]');
+    const donationContent = formSection.querySelector('[data-donation-content]');
+
+    if (donationToggle && donationContent) {
+        const toggleIndicator = donationToggle.querySelector('span');
+
+        donationToggle.addEventListener('click', () => {
+            const isExpanded = donationToggle.getAttribute('aria-expanded') === 'true';
+
+            donationToggle.setAttribute('aria-expanded', String(!isExpanded));
+            donationContent.hidden = isExpanded;
+
+            donationToggle.classList.toggle('bg-[#225979]', !isExpanded);
+            donationToggle.classList.toggle('bg-gray-300', isExpanded);
+
+            if (toggleIndicator) {
+                toggleIndicator.classList.toggle('translate-x-6', !isExpanded);
+                toggleIndicator.classList.toggle('translate-x-1', isExpanded);
+            }
+
+            if (isExpanded) {
+                const customInput = donationContent.querySelector('[data-nominal-custom]');
+
+                if (customInput) {
+                    customInput.value = '';
+                    customInput.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            }
+        });
+    }
+
     const waUrl = formSection.dataset.waUrl;
+
     if (waUrl) {
         setTimeout(() => {
             window.location.replace(waUrl);
@@ -45,7 +78,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const applyValue = (digits) => {
         if (!customInput) return;
+
         const formatted = digits ? formatRupiah(digits) : '';
+
         customInput.value = formatted;
         syncInputScale(Boolean(formatted));
         syncPresetState(digits);
@@ -56,6 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.addEventListener('click', () => {
                 const rawValue = btn.dataset.nominalPreset || '';
                 const isAlreadyActive = btn.getAttribute('aria-pressed') === 'true';
+
                 applyValue(isAlreadyActive ? '' : rawValue);
             });
         });
@@ -96,8 +132,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         requiredInputs.forEach((input) => {
             const isEmpty = input.value.trim() === '';
+
             if (isEmpty) {
                 triggerFieldError(input);
+
                 if (!firstInvalid) {
                     firstInvalid = input;
                 }
@@ -112,4 +150,10 @@ document.addEventListener('DOMContentLoaded', () => {
             firstInvalid.focus({ preventScroll: true });
         }
     });
-});
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initEventDonationForm, { once: true });
+} else {
+    initEventDonationForm();
+}

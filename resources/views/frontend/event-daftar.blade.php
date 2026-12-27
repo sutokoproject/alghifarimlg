@@ -97,34 +97,49 @@
                         </div>
                     </div>
 
-                    <div class="mt-6">
-                        <p class="mb-3 text-sm text-gray-700">
-                            Pilih Nominal Donasi (Opsional)
-                        </p>
 
-                        <div class="flex gap-1.5 overflow-x-auto pb-2 text-sm">
-                            @foreach ([50000, 100000, 25000, 10000] as $nominal)
-                                <button
-                                    type="button"
-                                    data-nominal-preset="{{ $nominal }}"
-                                    aria-pressed="false"
-                                    class="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-gray-400 px-4 text-sm leading-none text-gray-700 transition-all duration-200 hover:border-[#2687BB]"
-                                >
-                                    Rp. {{ number_format($nominal, 0, ',', '.') }}
-                                </button>
-                            @endforeach
+                    <div class="mt-6">
+                        <div class="mb-3 flex items-center justify-between gap-3">
+                            <p class="text-sm text-gray-700">
+                                Support Program Dakwah(Opsional)
+                            </p>
+
+                            <button
+                                type="button"
+                                data-donation-toggle
+                                aria-expanded="false"
+                                class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-gray-300 transition-colors duration-200"
+                            >
+                                <span class="inline-block h-4 w-4 translate-x-1 rounded-full bg-white shadow transition-transform duration-200"></span>
+                            </button>
                         </div>
 
-                        <input
-                            name="nominal_donasi"
-                            type="text"
-                            inputmode="numeric"
-                            value="{{ old('nominal_donasi') }}"
-                            placeholder="Nominal Lain, Misal 1.000.000"
-                            data-nominal-custom
-                            class="mt-2 h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-center text-xs outline-none transition-all duration-200 placeholder:text-xs placeholder:font-normal focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)]"
-                        >
+                        <div data-donation-content hidden>
+                            <div class="flex gap-1.5 overflow-x-auto pb-2 text-sm">
+                                @foreach ([50000, 100000, 25000, 10000] as $nominal)
+                                    <button
+                                        type="button"
+                                        data-nominal-preset="{{ $nominal }}"
+                                        aria-pressed="false"
+                                        class="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-gray-400 px-4 text-sm leading-none text-gray-700 transition-all duration-200 hover:border-[#2687BB]"
+                                    >
+                                        Rp. {{ number_format($nominal, 0, ',', '.') }}
+                                    </button>
+                                @endforeach
+                            </div>
+
+                            <input
+                                name="nominal_donasi"
+                                type="text"
+                                inputmode="numeric"
+                                value="{{ old('nominal_donasi') }}"
+                                placeholder="Nominal Lain, Misal 1.000.000"
+                                data-nominal-custom
+                                class="mt-2 h-11 w-full rounded-full border border-gray-400 bg-transparent px-4 text-center text-xs outline-none transition-all duration-200 placeholder:text-xs placeholder:font-normal focus:border-[#2687BB] focus:bg-white focus:ring-2 focus:ring-[#2687BB]/35 focus:shadow-[0_8px_24px_-6px_rgba(38,135,187,0.35)]"
+                            >
+                        </div>
                     </div>
+
 
                     <div class="mt-5">
                         @if ($isFinished)
