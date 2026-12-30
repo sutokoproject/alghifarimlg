@@ -20,50 +20,58 @@ class DonaturTetapForm
             ['link', 'undo', 'redo'],
         ];
 
-        return $schema->components([
-            Section::make('Daftar Donatur Tetap')
-                ->schema([
-                    TextInput::make('judul')
-                        ->label('Judul Program')
-                        ->required()
-                        ->maxLength(255)
-                        ->columnSpanFull(),
+        return $schema
+            ->columns(1)
+            ->components([
+                Section::make('Pengaturan Program Donatur Tetap')
+                    ->columnSpanFull()
+                    ->columns(1)
+                    ->schema([
+                        TextInput::make('judul')
+                            ->label('Judul Program')
+                            ->required()
+                            ->maxLength(255)
+                            ->columnSpanFull(),
 
-                    RichEditor::make('deskripsi_1')
-                        ->label('Deskripsi 1')
-                        ->toolbarButtons($richToolbar)
-                        ->columnSpanFull(),
+                        RichEditor::make('deskripsi_1')
+                            ->label('Deskripsi 1')
+                            ->toolbarButtons($richToolbar)
+                            ->columnSpanFull(),
 
-                    FileUpload::make('foto_1')
-                        ->label('Foto 1')
-                        ->image()
-                        ->disk('public')
-                        ->directory('donatur-tetap')
-                        ->visibility('public')
-                        ->formatStateUsing(fn ($state) => DonaturTetapProgram::normalizePath($state))
-                        ->dehydrated(fn ($state): bool => filled($state))
-                        ->columnSpanFull(),
+                        FileUpload::make('foto_1')
+                            ->label('Foto 1')
+                            ->image()
+                            ->disk('public')
+                            ->directory('donatur-tetap')
+                            ->visibility('public')
+                            ->formatStateUsing(
+                                fn ($state) => DonaturTetapProgram::normalizePath($state)
+                            )
+                            ->dehydrated(fn ($state): bool => filled($state))
+                            ->columnSpanFull(),
 
-                    RichEditor::make('deskripsi_2')
-                        ->label('Deskripsi 2')
-                        ->toolbarButtons($richToolbar)
-                        ->columnSpanFull(),
+                        RichEditor::make('deskripsi_2')
+                            ->label('Deskripsi 2')
+                            ->toolbarButtons($richToolbar)
+                            ->columnSpanFull(),
 
-                    FileUpload::make('foto_2')
-                        ->label('Foto 2')
-                        ->image()
-                        ->disk('public')
-                        ->directory('donatur-tetap')
-                        ->visibility('public')
-                        ->formatStateUsing(fn ($state) => DonaturTetapProgram::normalizePath($state))
-                        ->dehydrated(fn ($state): bool => filled($state))
-                        ->columnSpanFull(),
+                        FileUpload::make('foto_2')
+                            ->label('Foto 2')
+                            ->image()
+                            ->disk('public')
+                            ->directory('donatur-tetap')
+                            ->visibility('public')
+                            ->formatStateUsing(
+                                fn ($state) => DonaturTetapProgram::normalizePath($state)
+                            )
+                            ->dehydrated(fn ($state): bool => filled($state))
+                            ->columnSpanFull(),
 
-                    RichEditor::make('deskripsi_3')
-                        ->label('Deskripsi 3')
-                        ->toolbarButtons($richToolbar)
-                        ->columnSpanFull(),
-                ]),
-        ]);
+                        RichEditor::make('deskripsi_3')
+                            ->label('Deskripsi 3')
+                            ->toolbarButtons($richToolbar)
+                            ->columnSpanFull(),
+                    ]),
+            ]);
     }
 }
